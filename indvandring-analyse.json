@@ -1,5 +1,5 @@
 {
-  "genereret": "2026-11-24",
+  "genereret": "2026-12-01",
   "senesteUge": "2026U44",
   "senesteUgeDisplay": "Uge 44, 2026",
   "latestYear": "2026",
@@ -805,9 +805,9 @@
     }
   },
   "analyse": {
-    "overskrift": "Hvidovre: 18 nye indvandrere i uge 41-44; 32 færre end forrige periode.",
-    "periode4uAnalyse": "I perioden uge 41-44, 2026, registrerede Hvidovre Kommune 18 nye indvandrere. Dette er et betydeligt fald på 32 personer sammenlignet med de foregående fire uger, hvor tallet var 50. Rumænien var det mest fremtrædende oprindelsesland med 7 nye borgere, en stigning fra 0 i den tidligere periode. Ukraine bidrog med 4 nye indvandrere, hvilket repræsenterer et fald på 7 fra de 11, der kom i den forrige 4-ugers periode. Andre lande som Tyskland og Sverige så også et fald i antallet af tilkomne i denne periode.",
-    "ytdAnalyse": "År-til-dato, fra uge 1 til 44, 2026, har Hvidovre Kommune modtaget 473 indvandrere. Dette er en reduktion på 154 personer sammenlignet med samme periode i 2025, hvor tallet var 627. Ukraine fortsætter med at være det mest repræsenterede land med 78 tilkomne, hvilket er på niveau med de 77 fra sidste år. Kina, det næststørste land i år, har bidraget med 49 indvandrere, et fald fra 58 i 2025, mens Sverige har oplevet et mere markant fald fra 55 til 30. Tyskland skiller sig ud med en stigning fra 16 til 23 indvandrere i perioden.",
-    "trendAnalyse": "Den rullende 4-ugers trend indikerer et markant fald i det samlede antal indvandrere, fra 50 i den foregående 4-ugers periode til 18 i de seneste fire uger (uge 41-44). For Ukraine ses en mulig nedadgående tendens i de seneste uger med 0 nye tilkomne i uge 43 og 44, efter at have registreret 1-3 ankomster i uge 40-42. Omvendt har Rumænien vist en stigende aktivitet i uge 42-44 med henholdsvis 2, 4 og 1 ankomster, hvilket bidrog til landets dominans i den aktuelle periode. Andre toplande som Kina og Sverige har kun registreret minimale eller ingen ankomster i de seneste fem uger, hvilket afspejler den generelt lavere indvandring."
+    "overskrift": "Hvidovre modtager 18 indvandrere i uge 41-44; Rumænien er top-land",
+    "periode4uAnalyse": "I perioden uge 41–44, 2026, registrerede Hvidovre Kommune en indvandring på 18 personer. Dette er et markant fald sammenlignet med den forrige 4-ugers periode, hvor tallet var 50, hvilket svarer til et fald på 32 personer. Rumænien var det mest repræsenterede land med 7 indvandrere, en stigning fra 0 i den foregående periode. Ukraine, som var dominerende tidligere, faldt fra 11 til 4 indvandrere i denne periode, en reduktion på 7. Andre lande med enkeltpersoner inkluderede Italien (1), Norge (1), Sverige (1), Tyskland (1) og Ungarn (1).",
+    "ytdAnalyse": "År-til-dato (uge 1–44, 2026) har Hvidovre Kommune registreret 473 indvandrere. Dette er et fald sammenlignet med samme periode sidste år (2025), hvor der var 627 indvandrere. Ukraine er fortsat det land med flest indvandrere år-til-dato med 78 personer, en marginal stigning fra 77 i 2025. Kina (49) og Sverige (30) følger efter, men begge viser et fald i forhold til sidste år, med henholdsvis 9 og 25 færre indvandrere. Tyskland har derimod oplevet en stigning med 23 indvandrere mod 16 i samme periode sidste år.",
+    "trendAnalyse": "Den rullende 4-ugers trend indikerer et skift i oprindelseslande for indvandring til Hvidovre i de seneste uger. Efter en periode med varierende antal har Ukraine oplevet en klar nedgang i de seneste to uger (uge 43-44), hvor der ikke er registreret nye indvandrere herfra. Samtidig ses en stigende tendens for Rumænien, som er gået fra 0 indvandrere i uge 40 til 4 i uge 43, dog med et lille fald til 1 i uge 44. For lande som Kina og Sverige har indvandringen været minimal eller ikke-eksisterende i de seneste uger. Denne udvikling indikerer en dynamisk ændring i sammensætningen af indvandrere over de seneste uger."
   }
 }
