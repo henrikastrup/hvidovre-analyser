@@ -6,32 +6,33 @@
 <title>Analysens værktøjskasse</title>
 <meta name="claude:search" content="En interaktiv læreside i to dele: statistiske metoder (gennemsnit, korrelation, regression, grupper, tidsserier, klynger) og økonomiske analyseværktøjer (mængde-pris, budgetkonsekvens, følsomhed, business case, benchmarking, break-even, nutidsværdi, multikriterieanalyse). Man skifter datagrundlag med knapper, trækker i skydere og ser konsekvensen. Eksemplerne bruger rigtige tal for de 98 danske kommuner og befolkningsdata fra Danmarks Statistik. Siden har sort-hvid typografi med gul og blå fremhævning.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
 /* ====== DESIGNTOKENS: ret farverne her, så følger hele siden med ======
+   Farverne er de samme som på analyse.astrup.org (mørkegrøn, guld, grøn, orange, blå).
    --bg/--bg2/--panel: baggrunde · --ink/--mute: tekst · --con/--line: streger og spor
    --a1..--a4: farven for Del 1-4 · --y: Hvidovre-markering · --neg: merforbrug/advarsel
    --warn: gul zone · --onacc: tekst oven på en farvet flade
-   Lyst tema og farveblind-tilstand har egne værdier i blokkene lige under                         */
-:root{color-scheme:dark;--bg:#111110;--bg2:#1b1b19;--panel:#232321;--ink:#f4f3ee;--mute:#a9a9a3;--con:#33332f;--con2:#1e1e1c;--line:#3a3a37;--bar:#000;--barink:#f4f3ee;
---a1:#ffe600;--a2:#8fd0ff;--a3:#ffb27a;--a4:#c3b4ff;--y:#ffe600;--neg:#e8553e;--onneg:#fff;--warn:#ffd23f;--blue:#7fb0ff;--grey:#8a8a84;--onacc:#111110;--onwarn:#111110;--acc:var(--a1)}
-:root[data-skin=light]{color-scheme:light;--bg:#fff;--bg2:#f1f0ec;--panel:#e8e7e2;--ink:#151514;--mute:#5c5c58;--con:#dcdbd6;--con2:#f6f5f1;--line:#d2d1cc;--bar:#151514;--a1:#d9480f;--a2:#1c7ed6;--a3:#7048e8;--a4:#0c8599;--y:#d9480f;--neg:#c92a2a;--warn:#f59f00;--blue:#1c7ed6;--grey:#a3a39e;--onacc:#fff}
+   Farveblind-tilstanden har sine egne værdier i blokken lige under.                  */
+:root{color-scheme:dark;--bg:#0E1612;--bg2:#131F18;--panel:#1A2B1F;--ink:#F0EDE8;--mute:#B8B5AE;--con:#26392C;--con2:#16241B;--line:#2B4033;--bar:#131F18;--barink:#F0EDE8;
+--a1:#E8C06A;--a2:#4A9B7F;--a3:#E67E22;--a4:#5DADE2;--y:#E8C06A;--neg:#D9435F;--onneg:#fff;--warn:#F0A500;--blue:#85C1E9;--grey:#7E8D84;--onacc:#0E1612;--onwarn:#0E1612;--acc:var(--a1);
+--serif:"DM Serif Display",Georgia,serif;--sans:"DM Sans",system-ui,sans-serif}
 :root[data-cb]{--a1:#f0e442;--a2:#56b4e9;--a3:#cc79a7;--a4:#c3b4ff;--y:#f0e442;--neg:#d55e00;--warn:#f0e442;--blue:#56b4e9}
-:root[data-cb][data-skin=light]{--a1:#b35c00;--a2:#0072b2;--a3:#9e4a83;--a4:#00795b;--y:#b35c00;--neg:#d55e00;--warn:#f0e442;--blue:#0072b2}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{line-height:1.05;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}h2{font-size:clamp(30px,5vw,46px)}h3{font-size:21px;line-height:1.2}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);overflow-x:clip}
+h1,h2,h3{line-height:1.08;margin:0 0 .5em;font-weight:700;letter-spacing:-.01em}h1,h2{font-family:var(--serif);font-weight:400;letter-spacing:0}h2{font-size:clamp(30px,5vw,46px)}h3{font-size:21px;line-height:1.2}
 p{margin:0 0 1em;max-width:66ch}.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
 section{padding:clamp(48px,8vw,88px) 0;border-top:1px solid var(--con)}.mute{color:var(--mute)}.small{font-size:14px}
 mark{background:var(--acc);color:var(--onacc);padding:0 .2em}button{font:inherit;cursor:pointer}
 button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
 .two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
-.chart{width:100%;display:block;touch-action:manipulation}.big{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1}
+.chart{width:100%;display:block;touch-action:manipulation}.big{font-size:clamp(34px,6vw,56px);font-weight:700;line-height:1}
 .seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.seg button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
 input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 .tip{background:var(--con2);padding:16px 18px;margin:16px 0;border-left:6px solid var(--acc)}
 #statistik{--acc:var(--a1)}#oekonomi{--acc:var(--a2)}#styring{--acc:var(--a3)}#prognose{--acc:var(--a4)}#forside{--acc:var(--a1)}
 .joke{font-style:italic;color:var(--mute);border-left:3px solid var(--acc);padding-left:12px;margin:-4px 0 18px;font-size:16px;max-width:60ch}.illu{width:100%;max-width:420px;height:auto;display:block;margin:8px 0 16px}[data-main][hidden]{display:none}.tip p:last-child{margin:0}
+.seg button,.tabs a,.ctl button,.cta a,.tip,.kpib div,.rbox,.case{border-radius:8px}.guide,.parts{border-radius:10px;overflow:hidden}.part .n,.fhero h1{font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -46,7 +47,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 #tabOk[aria-current=page]{background:var(--a2);border-color:var(--a2)}#tabSy[aria-current=page]{background:var(--a3);border-color:var(--a3)}#tabFr[aria-current=page]{background:var(--a4);border-color:var(--a4)}
 @media(max-width:600px){.top{position:static}.top .w>a{display:none}.tabs a{padding:0 10px;font-size:15px}}
 </style>
-<div class="top"><div class="w"><a href="#forside" style="color:var(--barink);text-decoration:none;margin-inline-end:auto"><b>Analysens værktøjskasse</b></a><nav class="tabs" aria-label="Temaer"><a id="tabHo" href="#forside">Start</a><a id="tabSt" href="#statistik">1 · Statistik</a><a id="tabOk" href="#oekonomi">2 · Økonomi</a><a id="tabSy" href="#styring">3 · Styring</a><a id="tabFr" href="#prognose">4 · Prognose</a></nav><div class="ctl"><button id="skinBtn" type="button">Lyst tema</button><button id="cbBtn" type="button" aria-pressed="false">Farveblind</button></div></div></div>
+<div class="top"><div class="w"><a href="#forside" style="color:var(--barink);text-decoration:none;margin-inline-end:auto"><b>Analysens værktøjskasse</b></a><nav class="tabs" aria-label="Temaer"><a id="tabHo" href="#forside">Start</a><a id="tabSt" href="#statistik">1 · Statistik</a><a id="tabOk" href="#oekonomi">2 · Økonomi</a><a id="tabSy" href="#styring">3 · Styring</a><a id="tabFr" href="#prognose">4 · Prognose</a></nav><div class="ctl"><button id="cbBtn" type="button" aria-pressed="false">Farveblind</button></div></div></div>
 
 
 
@@ -58,9 +59,9 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 .fhero h1 span{display:block;color:var(--a1)}
 .fhero .lede{color:var(--mute);max-width:34ch}
 .by{display:flex;gap:14px;align-items:center;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
-.by .ini{width:56px;height:56px;border-radius:50%;background:var(--a1);color:var(--onacc);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.by .ini{width:56px;height:56px;border-radius:50%;background:var(--a1);color:var(--onacc);display:grid;place-items:center;font-weight:700;font-size:22px;flex:none}
 .by b{display:block;font-size:19px;color:var(--ink)}.by small{color:var(--mute);font-size:15px}
-.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.cta a{min-height:48px;display:inline-flex;align-items:center;padding:0 20px;font-weight:800;text-decoration:none;color:var(--onacc);background:var(--a1)}.cta a.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.cta a{min-height:48px;display:inline-flex;align-items:center;padding:0 20px;font-weight:700;text-decoration:none;color:var(--onacc);background:var(--a1)}.cta a.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
 .stage{width:100%;height:auto;display:block}
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes grow{0%,15%{transform:scaleY(.15)}45%,85%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
@@ -92,7 +93,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
         <line x1="78" y1="172" x2="236" y2="172" stroke="var(--line)" stroke-width="2"/><line x1="78" y1="172" x2="78" y2="58" stroke="var(--line)" stroke-width="2"/>
         <line class="dl" x1="84" y1="160" x2="232" y2="70" stroke="var(--ink)" stroke-width="3"/>
         <g fill="var(--a1)"><circle class="pp" cx="96" cy="150" r="6"/><circle cx="118" cy="152" r="5"/><circle cx="130" cy="132" r="5"/><circle class="pp" cx="152" cy="122" r="6" style="animation-delay:.5s"/><circle cx="170" cy="118" r="5"/><circle cx="188" cy="96" r="5"/><circle class="pp" cx="206" cy="92" r="6" style="animation-delay:1s"/><circle cx="222" cy="78" r="5"/><circle cx="110" cy="128" r="5"/><circle cx="196" cy="112" r="5"/></g>
-        <text x="155" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a1)">1 · Statistik</text>
+        <text x="155" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--a1)">1 · Statistik</text>
       </g>
       <g class="b2">
         <rect x="310" y="40" width="190" height="150" fill="var(--panel)" stroke="var(--a2)" stroke-width="3"/>
@@ -101,7 +102,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
           <line x1="345" y1="74" x2="330" y2="118" stroke="var(--ink)" stroke-width="2"/><line x1="345" y1="74" x2="360" y2="118" stroke="var(--ink)" stroke-width="2"/><path d="M322 118 H368 A23 9 0 0 1 322 118Z" fill="var(--a2)"/>
           <line x1="465" y1="74" x2="450" y2="118" stroke="var(--ink)" stroke-width="2"/><line x1="465" y1="74" x2="480" y2="118" stroke="var(--ink)" stroke-width="2"/><path d="M442 118 H488 A23 9 0 0 1 442 118Z" fill="var(--a2)"/></g>
         <circle cx="405" cy="74" r="8" fill="var(--a2)"/>
-        <text x="405" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a2)">2 · Økonomi</text>
+        <text x="405" y="30" text-anchor="middle" font-size="15" font-weight="700" fill="var(--a2)">2 · Økonomi</text>
       </g>
       <g class="b3">
         <rect x="60" y="230" width="190" height="150" fill="var(--panel)" stroke="var(--a3)" stroke-width="3"/>
@@ -109,7 +110,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
         <path d="M90 340 A65 65 0 0 1 132 282" fill="none" stroke="var(--ink)" stroke-width="16"/><path d="M132 282 A65 65 0 0 1 190 285" fill="none" stroke="var(--a3)" stroke-width="16"/><path d="M190 285 A65 65 0 0 1 220 340" fill="none" stroke="var(--neg)" stroke-width="16"/>
         <line class="sw" x1="155" y1="340" x2="205" y2="340" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="155" cy="340" r="8" fill="var(--ink)"/>
         <g fill="var(--a3)"><rect class="gr" x="96" y="352" width="10" height="18"/><rect class="gr" x="112" y="350" width="10" height="20" style="animation-delay:.3s"/><rect class="gr" x="188" y="348" width="10" height="22" style="animation-delay:.6s"/><rect class="gr" x="204" y="346" width="10" height="24" style="animation-delay:.9s"/></g>
-        <text x="155" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a3)">3 · Styring</text>
+        <text x="155" y="220" text-anchor="middle" font-size="15" font-weight="700" fill="var(--a3)">3 · Styring</text>
       </g>
       <g class="b4">
         <rect x="310" y="230" width="190" height="150" fill="var(--panel)" stroke="var(--a4)" stroke-width="3"/>
@@ -117,7 +118,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
         <circle cx="405" cy="296" r="44" fill="var(--a4)" stroke="var(--ink)" stroke-width="3"/>
         <polyline class="dl" points="374,312 388,304 398,308 410,290 422,294 436,276" fill="none" stroke="var(--onacc)" stroke-width="4" stroke-linejoin="round"/>
         <path d="M372 352 L386 338 L424 338 L438 352 Z" fill="var(--ink)"/><rect x="362" y="352" width="86" height="12" fill="var(--ink)"/>
-        <text x="405" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a4)">4 · Prognose</text>
+        <text x="405" y="220" text-anchor="middle" font-size="15" font-weight="700" fill="var(--a4)">4 · Prognose</text>
       </g>
       <path d="M140 430 H420 L400 400 H160 Z" fill="var(--a1)"/><rect x="250" y="388" width="60" height="14" rx="4" fill="none" stroke="var(--a1)" stroke-width="5"/>
       <text x="280" y="452" text-anchor="middle" font-size="13" fill="var(--mute)">Værktøjskassen er åben</text>
@@ -126,10 +127,10 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 </div>
 
 <style>
-.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--ink);border:4px solid var(--ink)}@media(max-width:760px){.parts{grid-template-columns:minmax(0,1fr)}}
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;background:var(--bg);border:0}@media(max-width:760px){.parts{grid-template-columns:minmax(0,1fr)}}
 .part{padding:clamp(20px,3vw,32px);color:var(--onacc);display:flex;flex-direction:column;text-decoration:none}
-.part .n{font-size:64px;font-weight:800;line-height:.9}.part h3{font-size:clamp(24px,3vw,30px);margin:10px 0 4px}.part .q{font-weight:700;font-size:18px;margin-bottom:10px}
-.part p{margin:0 0 12px}.part ul{margin:0 0 16px;padding-left:1.1em;font-size:15px;line-height:1.5}.part .go{margin-top:auto;font-weight:800}.part:hover .go{text-decoration:underline}.part .sig{display:block;margin-top:14px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:14px}
+.part .n{font-size:68px;font-family:var(--serif);line-height:.9}.part h3{font-size:clamp(24px,3vw,30px);margin:10px 0 4px}.part .q{font-weight:700;font-size:18px;margin-bottom:10px}
+.part p{margin:0 0 12px}.part ul{margin:0 0 16px;padding-left:1.1em;font-size:15px;line-height:1.5}.part .go{margin-top:auto;font-weight:700}.part:hover .go{text-decoration:underline}.part .sig{display:block;margin-top:14px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:14px}
 </style>
 <section id="dele">
   <div class="w">
@@ -156,7 +157,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
     <div class="steps">
       <div><b>Start med spørgsmålet</b>Hver del har en oversigt, hvor du finder dit spørgsmål og springer direkte til det værktøj, der kan besvare det.</div>
       <div><b>Tryk og træk</b>Næsten alle værktøjer har knapper og skydere. Fjern de rigeste kommuner, skift prisniveau, eller vælg et pessimistisk scenarie, og se, hvordan konklusionen flytter sig.</div>
-      <div><b>Vælg dine farver</b>Knapperne øverst til højre skifter mellem mørkt og lyst tema og en farveblindvenlig palet, hvor rød og grøn ikke skal skelnes. Dit valg huskes til næste gang.</div>
+      <div><b>Farveblind?</b>Knappen øverst til højre skifter til en farveblindvenlig palet, hvor man ikke skal kunne skelne rød fra grøn. Valget huskes til næste gang.</div>
       <div><b>Læs pointen</b>Hvert værktøj slutter med en kort pointe om, hvornår det er nyttigt, og hvad man skal passe på. Og ja, der er også en vittighed i kursiv.</div>
     </div>
   </div>
@@ -182,7 +183,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
   </div>
 </section>
 
-<style>.author{background:var(--panel);color:var(--ink);padding:clamp(40px,6vw,64px) 0}.author .two{align-items:center}.author .ini{width:120px;height:120px;border-radius:50%;background:var(--a1);color:var(--onacc);display:grid;place-items:center;font-weight:800;font-size:44px}.author p{max-width:60ch}</style>
+<style>.author{background:var(--panel);color:var(--ink);padding:clamp(40px,6vw,64px) 0}.author .two{align-items:center}.author .ini{width:120px;height:120px;border-radius:50%;background:var(--a1);color:var(--onacc);display:grid;place-items:center;font-weight:700;font-size:44px}.author p{max-width:60ch}</style>
 <div class="author">
   <div class="w" style="display:flex;gap:clamp(20px,4vw,48px);align-items:center;flex-wrap:wrap">
     <div class="ini" aria-hidden="true">HA</div>
@@ -191,7 +192,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
       <h2 style="margin:0 0 10px">Henrik Astrup</h2>
       <p>Værktøjskassen er skrevet og udviklet af Henrik Astrup som en praktisk introduktion til de metoder, der gør tal til beslutninger.</p>
       <p>Spørgsmål, rettelser og gode idéer er meget velkomne på <a href="mailto:astrup@hotmail.com" style="color:var(--a1);font-weight:700">astrup@hotmail.com</a>.</p>
-      <p style="margin:0"><a href="#statistik" style="color:var(--a1);font-weight:800">Åbn værktøjskassen →</a></p>
+      <p style="margin:0"><a href="#statistik" style="color:var(--a1);font-weight:700">Åbn værktøjskassen →</a></p>
     </div>
   </div>
 </div>
@@ -429,7 +430,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
 <style>
 .q{border-top:2px solid var(--ink);padding:18px 0}.q p{font-weight:700;font-size:18px;margin-bottom:10px}
 .q .seg button{border-width:2px;font-weight:500}.q .seg button.ok{background:var(--y);color:var(--onacc);border-color:var(--onacc)}.q .seg button.no{opacity:.45;text-decoration:line-through}
-.fb{min-height:26px;font-size:15px}#score{font-weight:800}
+.fb{min-height:26px;font-size:15px}#score{font-weight:700}
 </style>
 <section id="quiz">
   <div class="w">
@@ -468,9 +469,9 @@ header h1{font-size:clamp(40px,7vw,68px)}
 
 <style>
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0}.kpis div{border-top:4px solid var(--ink);padding-top:8px}.kpis small{display:block;color:var(--mute);font-size:14px;line-height:1.3}.kpis .big{font-size:clamp(28px,4.5vw,40px)}
-.yt{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}.yt th,.yt td{padding:8px 6px;border-bottom:1px solid var(--con);text-align:right}.yt th:first-child,.yt td:first-child{text-align:left}.yt thead th{border-bottom:2px solid var(--ink)}.yt tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+.yt{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}.yt th,.yt td{padding:8px 6px;border-bottom:1px solid var(--con);text-align:right}.yt th:first-child,.yt td:first-child{text-align:left}.yt thead th{border-bottom:2px solid var(--ink)}.yt tr.sum td{font-weight:700;border-top:2px solid var(--ink)}
 .bars{display:grid;gap:8px;margin:12px 0}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}.bar .t{height:26px;background:var(--con);position:relative}.bar .f{position:absolute;top:0;bottom:0;background:var(--ink)}.bar .f.pos{background:var(--ink)}.bar .f.neg{background:var(--neg)}.bar .f.acc{background:var(--acc)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
-.case{background:var(--panel);color:var(--ink);padding:clamp(18px,3vw,28px);margin:0 0 8px}.case h3{color:var(--acc)}.case p{max-width:none}.case dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 24px;margin:0}.case dt{font-size:14px;opacity:.75}.case dd{margin:0;font-weight:800;font-size:19px}
+.case{background:var(--panel);color:var(--ink);padding:clamp(18px,3vw,28px);margin:0 0 8px}.case h3{color:var(--acc)}.case p{max-width:none}.case dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 24px;margin:0}.case dt{font-size:14px;opacity:.75}.case dd{margin:0;font-weight:700;font-size:19px}
 label.sl{display:block;font-weight:700;margin-top:8px}label.sl span{float:right;font-variant-numeric:tabular-nums}
 </style>
 
@@ -996,7 +997,7 @@ function frame(svg,o){
   return {w,h,sx,sy,s,L,R,T,B};
 }
 function ext(a,p=.06){let mn=Math.min(...a),mx=Math.max(...a);const d=(mx-mn)*p;return[mn-d,mx+d]}
-function label(f,x,y,t){const right=x>f.w*.62;return `<text x="${right?x-12:x+12}" y="${y-10}" text-anchor="${right?'end':'start'}" font-size="15" font-weight="800" fill="${INK}" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(t)}</text>`}
+function label(f,x,y,t){const right=x>f.w*.62;return `<text x="${right?x-12:x+12}" y="${y-10}" text-anchor="${right?'end':'start'}" font-size="15" font-weight="700" fill="${INK}" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(t)}</text>`}
 function scatter(svg,pts,o){
   const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);[o.x0,o.x1]=o.xr||ext(xs);[o.y0,o.y1]=o.yr||ext(ys);
   const f=frame(svg,o);let s=f.s;const rr=f.w<500?5:6.5;
@@ -1031,7 +1032,7 @@ function strip(){const svg=$('strip');const idx=K.map((k,i)=>i).sort((a,b)=>K[b]
   const vals=K.filter((k,i)=>!out.has(i)).map(k=>k[2]/1000).sort((a,b)=>a-b);const mean=vals.reduce((s,v)=>s+v,0)/vals.length,n=vals.length,med=n%2?vals[(n-1)/2]:(vals[n/2-1]+vals[n/2])/2;
   const o={x0:200,x1:540,y0:0,y1:1,xl:'Tusind kr. pr. indbygger',yl:'',fy:()=>'',L:14,h:230};const f=frame(svg,o);let s=f.s;
   K.forEach((k,i)=>{const y=.18+((i*37)%61)/61*.5;const x=f.sx(k[2]/1000);s+=`<circle cx="${x}" cy="${f.sy(y)}" r="${i===HV?8:5.5}" fill="${i===HV?Y:out.has(i)?'none':GREY}" stroke="${i===HV?INK:out.has(i)?GREY:'var(--bg)'}" stroke-width="${i===HV?2.5:1.2}" ${out.has(i)?'stroke-dasharray="2 2"':''}/>`});
-  const ln=(v,t,c,yy)=>`<line x1="${f.sx(v)}" x2="${f.sx(v)}" y1="${f.sy(.95)}" y2="${f.sy(.08)}" stroke="${c}" stroke-width="3"/><text x="${f.sx(v)+(yy?6:-6)}" y="${f.sy(.92)}" text-anchor="${yy?'start':'end'}" font-size="14" font-weight="800" fill="${INK}">${t}</text>`;
+  const ln=(v,t,c,yy)=>`<line x1="${f.sx(v)}" x2="${f.sx(v)}" y1="${f.sy(.95)}" y2="${f.sy(.08)}" stroke="${c}" stroke-width="3"/><text x="${f.sx(v)+(yy?6:-6)}" y="${f.sy(.92)}" text-anchor="${yy?'start':'end'}" font-size="14" font-weight="700" fill="${INK}">${t}</text>`;
   s+=ln(med,'Median',BLUE,false)+ln(mean,'Gennemsnit',INK,true);svg.innerHTML=s;
   $('mMean').textContent=fmt(mean);$('mMed').textContent=fmt(med);$('mDiff').textContent=fmt(mean-med);
   $('mAll').setAttribute('aria-pressed',!cut);$('mCut').setAttribute('aria-pressed',cut)}
@@ -1224,7 +1225,7 @@ $('beR').addEventListener('input',be);document.querySelectorAll('[data-lt]').for
 const EI=[8.0,8.2,8.1,7.0,6.6,6.5],EK=[8.3,8.2,8.4,7.8,7.6,7.5];let efD=false;
 function ef(){const svg=$('efC');const o={x0:-.3,x1:5.3,y0:5.5,y1:9,xl:'',yl:'Sygefravær, %',fx:()=>'',fy:v=>fmt(v,1),h:280};const f=frame(svg,o);let s=f.s;
   s+=`<line x1="${f.sx(2.5)}" x2="${f.sx(2.5)}" y1="${f.T}" y2="${f.h-f.B}" stroke="${INK}" stroke-dasharray="4 4"/><text x="${f.sx(1)}" y="${f.h-f.B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">Før</text><text x="${f.sx(4)}" y="${f.h-f.B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">Efter indsatsen</text>`;
-  const ln=(v,c,t)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${v.map((y,i)=>f.sx(i)+','+f.sy(y)).join(' ')}"/>`+v.map((y,i)=>`<circle cx="${f.sx(i)}" cy="${f.sy(y)}" r="5" fill="${c}"/>`).join('')+`<text x="${f.sx(5)}" y="${f.sy(v[5])-12}" text-anchor="end" font-size="14" font-weight="800" fill="${c}">${t}</text>`;
+  const ln=(v,c,t)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${v.map((y,i)=>f.sx(i)+','+f.sy(y)).join(' ')}"/>`+v.map((y,i)=>`<circle cx="${f.sx(i)}" cy="${f.sy(y)}" r="5" fill="${c}"/>`).join('')+`<text x="${f.sx(5)}" y="${f.sy(v[5])-12}" text-anchor="end" font-size="14" font-weight="700" fill="${c}">${t}</text>`;
   if(efD)s+=ln(EK,'var(--grey)','Sammenligning');s+=ln(EI,INK,'Med indsats');svg.innerHTML=s;
   const av=a=>a.reduce((x,y)=>x+y,0)/a.length;const di=av(EI.slice(3))-av(EI.slice(0,3)),dk=av(EK.slice(3))-av(EK.slice(0,3));
   $('efK').innerHTML=efD?`<div><small>Fald med indsats</small><span class="big">${fmt(di,1)}</span></div><div><small>Fald uden indsats</small><span class="big">${fmt(dk,1)}</span></div><div><small>Effekt af indsatsen</small><span class="big">${fmt(di-dk,1)}</span><small>procentpoint</small></div>`:`<div><small>Effekt ved før- og eftermåling</small><span class="big">${fmt(di,1)}</span><small>procentpoint. Men en del af faldet ville måske være sket alligevel.</small></div>`;
@@ -1293,7 +1294,7 @@ function fp(){const m=+$('fpM').value;$('fpMv').textContent=MN[m-1];const act=WM
   s+=`<line x1="${f.sx(m)}" y1="${f.sy(S)}" x2="${f.sx(12)}" y2="${f.sy(naive)}" stroke="${RED}" stroke-width="3" stroke-dasharray="6 5"/>`;
   const sp=[[m,S]];let c=S;for(let i=m;i<12;i++){c+=WM[i]*seas/12;sp.push([i+1,c])}
   s+=`<polyline fill="none" stroke="${BLUE}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round" points="${sp.map(p=>f.sx(p[0])+','+f.sy(p[1])).join(' ')}"/>`;
-  s+=`<text x="${f.sx(12)-4}" y="${f.sy(naive)+(naive<seas?16:-8)}" text-anchor="end" font-size="13" font-weight="800" fill="${RED}">Naiv</text><text x="${f.sx(12)-4}" y="${f.sy(seas)+(naive<seas?-8:16)}" text-anchor="end" font-size="13" font-weight="800" fill="${BLUE}">Sæsonkorrigeret</text>`;
+  s+=`<text x="${f.sx(12)-4}" y="${f.sy(naive)+(naive<seas?16:-8)}" text-anchor="end" font-size="13" font-weight="700" fill="${RED}">Naiv</text><text x="${f.sx(12)-4}" y="${f.sy(seas)+(naive<seas?-8:16)}" text-anchor="end" font-size="13" font-weight="700" fill="${BLUE}">Sæsonkorrigeret</text>`;
   svg.innerHTML=s;
   $('fpK').innerHTML=`<div><small>Naiv prognose</small><span class="big" style="color:${RED}">${fmt(naive,1)}</span></div><div><small>Sæsonkorrigeret</small><span class="big" style="color:${BLUE}">${fmt(seas,1)}</span></div><div><small>Det faktiske resultat (kendes først i januar)</small><span class="big">${fmt(real,1)}</span></div>`}
 $('fpM').addEventListener('input',fp);
@@ -1347,8 +1348,8 @@ let mgSk=25.4;
 function mg(){const b=+$('mgB').value;$('mgBv').textContent=fmt(b)+' mio. kr.';const sk=b*mgSk/100,ud=b*.75*PA.t,keep=sk-ud;
   const svg=$('mgC'),w=svg.clientWidth||600,h=150;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
   const sx=v=>10+v/sk*(w-20);
-  svg.innerHTML=`<text x="10" y="18" font-size="14" font-weight="800" fill="${INK}">Den ekstra skat: ${fmt(sk,1)} mio. kr.</text><rect x="${sx(0)}" y="30" width="${sx(keep)-10}" height="54" fill="var(--acc)"/><rect x="${sx(keep)}" y="30" width="${sx(sk)-sx(keep)}" height="54" fill="${GREY}"/>`+
-   `<text x="${sx(keep/2)}" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="var(--onacc)">${keep/sk>.18?'Kommunen':''}</text><text x="${(sx(keep)+sx(sk))/2}" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="var(--onacc)">Udligning</text>`+
+  svg.innerHTML=`<text x="10" y="18" font-size="14" font-weight="700" fill="${INK}">Den ekstra skat: ${fmt(sk,1)} mio. kr.</text><rect x="${sx(0)}" y="30" width="${sx(keep)-10}" height="54" fill="var(--acc)"/><rect x="${sx(keep)}" y="30" width="${sx(sk)-sx(keep)}" height="54" fill="${GREY}"/>`+
+   `<text x="${sx(keep/2)}" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--onacc)">${keep/sk>.18?'Kommunen':''}</text><text x="${(sx(keep)+sx(sk))/2}" y="62" text-anchor="middle" font-size="14" font-weight="700" fill="var(--onacc)">Udligning</text>`+
    `<text x="10" y="112" font-size="14" fill="${INK}">Kommunen beholder ${fmt(keep,1)} mio. kr. (${fmt(keep/sk*100,0)} %)</text><text x="10" y="134" font-size="14" fill="${MUTE}">Udlignes: ${fmt(ud,1)} mio. kr.</text>`;
   $('mgK').innerHTML=`<div><small>Af hver ekstra krone i skattegrundlag beholder kommunen</small><span class="big">${fmt((mgSk/100-.75*PA.t)*100,1)} øre</span></div><div><small>Hæver Hvidovre selv skatten 1 point, giver det ca.</small><span class="big">124 mio.</span><small>Egen skattestigning udlignes stort set ikke. Til gengæld kan staten modregne skattestigninger.</small></div>`;
   press('[data-sk]',document.querySelector(`[data-sk="${mgSk}"]`))}
@@ -1388,7 +1389,7 @@ let trF='all';
 function tr(){const P=D3.PR,A=D3.ACT;const keep=y=>trF==='all'||(trF==='old'?y<=2019:y>=2022);
   const svg=$('trC');const o={x0:2016,x1:2032,y0:52000,y1:57000,xl:'',yl:'Indbyggere',fx:v=>String(v),L:60,h:320};const f=frame(svg,o);let s=f.s;
   Object.keys(P).forEach(k=>{if(!keep(+k))return;const pts=Object.entries(P[k]).map(([y,v])=>f.sx(+y)+','+f.sy(v)).join(' ');s+=`<polyline fill="none" stroke="${+k<=2019?RED:+k>=2022?BLUE:GREY}" stroke-width="1.8" stroke-opacity=".85" points="${pts}"/>`});
-  const ap=Object.entries(A).filter(([y])=>+y>=2016);s+=`<polyline fill="none" stroke="${INK}" stroke-width="5" points="${ap.map(([y,v])=>f.sx(+y)+','+f.sy(v)).join(' ')}"/><text x="${f.sx(2026)}" y="${f.sy(A[2026])+22}" text-anchor="end" font-size="14" font-weight="800" fill="${INK}">Faktisk</text>`;
+  const ap=Object.entries(A).filter(([y])=>+y>=2016);s+=`<polyline fill="none" stroke="${INK}" stroke-width="5" points="${ap.map(([y,v])=>f.sx(+y)+','+f.sy(v)).join(' ')}"/><text x="${f.sx(2026)}" y="${f.sy(A[2026])+22}" text-anchor="end" font-size="14" font-weight="700" fill="${INK}">Faktisk</text>`;
   svg.innerHTML=s;
   const err=[1,2,3,4,5].map(h=>{const e=[];Object.keys(P).forEach(k=>{if(!keep(+k))return;const y=+k+h;if(A[y]&&P[k][y])e.push(Math.abs(P[k][y]/A[y]-1)*100)});return[h,e.length?e.reduce((a,b)=>a+b,0)/e.length:null]}).filter(x=>x[1]!=null);
   $('trB').innerHTML=err.map(([h,v])=>`<div class="bar"><span>${h} år frem</span><div class="t"><div class="f acc" style="left:0;width:${Math.min(v/6*100,100)}%"></div></div><b>${fmt(v,1)} %</b></div>`).join('');
@@ -1407,13 +1408,12 @@ function lq(){const Dd=+$('lqD').value,An=+$('lqA').value;$('lqDv').textContent=
 ['lqD','lqA'].forEach(id=>$(id).addEventListener('input',lq));[0,1,2].forEach(i=>$('lqS'+i).onclick=()=>{lqS=i;lq()});
 function cash(){const svg=$('cashDay'),w=svg.clientWidth||500,h=140;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const v=[];for(let d=0;d<365;d++){const md=d%30.4;v.push(140+90*Math.cos(md/30.4*2*Math.PI)+25*Math.sin(d/9)-d*.05)}
   const mn=Math.min(...v),mx=Math.max(...v),sy=x=>h-14-(x-mn+20)/(mx-mn+40)*(h-28),sx=d=>4+d/364*(w-8),av=v.reduce((a,b)=>a+b,0)/v.length;
-  svg.innerHTML=`<polyline fill="none" stroke="${GREY}" stroke-width="1.5" points="${v.map((x,d)=>sx(d)+','+sy(x)).join(' ')}"/><line x1="4" x2="${w-4}" y1="${sy(av)}" y2="${sy(av)}" stroke="${INK}" stroke-width="3"/><text x="${w-6}" y="${sy(av)-8}" text-anchor="end" font-size="13" font-weight="800" fill="${INK}" paint-order="stroke" stroke="var(--con)" stroke-width="4">365-dages gennemsnit</text><text x="6" y="14" font-size="12" fill="${MUTE}">Saldoen dag for dag</text>`}
+  svg.innerHTML=`<polyline fill="none" stroke="${GREY}" stroke-width="1.5" points="${v.map((x,d)=>sx(d)+','+sy(x)).join(' ')}"/><line x1="4" x2="${w-4}" y1="${sy(av)}" y2="${sy(av)}" stroke="${INK}" stroke-width="3"/><text x="${w-6}" y="${sy(av)-8}" text-anchor="end" font-size="13" font-weight="700" fill="${INK}" paint-order="stroke" stroke="var(--con)" stroke-width="4">365-dages gennemsnit</text><text x="6" y="14" font-size="12" fill="${MUTE}">Saldoen dag for dag</text>`}
 function allFr(){mg();tf();ub();ko();tr();lq();cash()}
 
 const RT=document.documentElement;const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
-function skin(){const l=RT.dataset.skin==='light';$('skinBtn').textContent=l?'Mørkt tema':'Lyst tema';$('cbBtn').setAttribute('aria-pressed',RT.hasAttribute('data-cb'))}
-if(ls('vk-skin')==='light')RT.dataset.skin='light';if(ls('vk-cb')==='1')RT.dataset.cb='1';skin();
-$('skinBtn').onclick=()=>{if(RT.dataset.skin==='light')delete RT.dataset.skin;else RT.dataset.skin='light';ls('vk-skin',RT.dataset.skin||'dark');skin();DRAW[cur]()};
+function skin(){$('cbBtn').setAttribute('aria-pressed',RT.hasAttribute('data-cb'))}
+if(ls('vk-cb')==='1')RT.dataset.cb='1';skin();
 $('cbBtn').onclick=()=>{if(RT.hasAttribute('data-cb'))RT.removeAttribute('data-cb');else RT.dataset.cb='1';ls('vk-cb',RT.hasAttribute('data-cb')?'1':'0');skin();DRAW[cur]()};
 window.addEventListener('hashchange',route);route();
 let lw=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lw){lw=w;DRAW[cur]()}});ro.observe(document.body);
