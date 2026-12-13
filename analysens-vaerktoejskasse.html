@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Analysens værktøjskasse</title>
+<meta name="claude:search" content="En interaktiv læreside i to dele: statistiske metoder (gennemsnit, korrelation, regression, grupper, tidsserier, klynger) og økonomiske analyseværktøjer (mængde-pris, budgetkonsekvens, følsomhed, business case, benchmarking, break-even, nutidsværdi, multikriterieanalyse). Man skifter datagrundlag med knapper, trækker i skydere og ser konsekvensen. Eksemplerne bruger rigtige tal for de 98 danske kommuner og befolkningsdata fra Danmarks Statistik. Siden har sort-hvid typografi med gul og blå fremhævning.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* ====== DESIGNTOKENS: ret farverne her, så følger hele siden med ======
+   --bg/--bg2/--panel: baggrunde · --ink/--mute: tekst · --con/--line: streger og spor
+   --a1..--a4: farven for Del 1-4 · --y: Hvidovre-markering · --neg: merforbrug/advarsel
+   --warn: gul zone · --onacc: tekst oven på en farvet flade                         */
+:root{color-scheme:dark;--bg:#111110;--bg2:#1b1b19;--panel:#232321;--ink:#f4f3ee;--mute:#a9a9a3;--con:#33332f;--con2:#1e1e1c;--line:#3a3a37;--bar:#000;--barink:#f4f3ee;
+--a1:#ffe600;--a2:#8fd0ff;--a3:#ffb27a;--a4:#c3b4ff;--y:#ffe600;--neg:#e8553e;--onneg:#fff;--warn:#ffd23f;--blue:#7fb0ff;--grey:#8a8a84;--onacc:#111110;--acc:var(--a1)}
+:root[data-skin=light]{color-scheme:light;--bg:#fff;--bg2:#ecebe7;--panel:#e4e3de;--ink:#111110;--mute:#5c5c58;--con:#d8d8d4;--con2:#f1f0ec;--line:#cfcfca;--bar:#111110;--neg:#c8371e;--blue:#1f5fbf;--grey:#9a9a94}
+:root[data-cb]{--a1:#f0e442;--a2:#56b4e9;--a3:#cc79a7;--a4:#c3b4ff;--y:#f0e442;--neg:#d55e00;--warn:#f0e442;--blue:#56b4e9}
+:root[data-cb][data-skin=light]{--blue:#0072b2}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.05;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}h2{font-size:clamp(30px,5vw,46px)}h3{font-size:21px;line-height:1.2}
+p{margin:0 0 1em;max-width:66ch}.w{max-width:1240px;margin:0 auto;padding:0 clamp(16px,4vw,40px)}
+section{padding:clamp(48px,8vw,88px) 0;border-top:1px solid var(--con)}.mute{color:var(--mute)}.small{font-size:14px}
+mark{background:var(--acc);color:var(--onacc);padding:0 .2em}button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(24px,4vw,56px);align-items:start}@media(max-width:860px){.two{grid-template-columns:minmax(0,1fr)}}
+.chart{width:100%;display:block;touch-action:manipulation}.big{font-size:clamp(34px,6vw,56px);font-weight:800;line-height:1}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.seg button{min-height:44px;padding:8px 16px;border:2px solid var(--ink);background:transparent;color:var(--ink);font-weight:700;border-radius:0}.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.tip{background:var(--con2);padding:16px 18px;margin:16px 0;border-left:6px solid var(--acc)}
+#statistik{--acc:var(--a1)}#oekonomi{--acc:var(--a2)}#styring{--acc:var(--a3)}#prognose{--acc:var(--a4)}#forside{--acc:var(--a1)}
+.joke{font-style:italic;color:var(--mute);border-left:3px solid var(--acc);padding-left:12px;margin:-4px 0 18px;font-size:16px;max-width:60ch}.illu{width:100%;max-width:420px;height:auto;display:block;margin:8px 0 16px}[data-main][hidden]{display:none}.tip p:last-child{margin:0}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bar);color:var(--barink);border-bottom:1px solid var(--line)}
+.top .w{display:flex;flex-wrap:wrap;align-items:center;gap:10px 24px;padding-top:10px;padding-bottom:10px}
+.top b{font-size:17px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}.ctl{display:flex;gap:6px}.ctl button{min-height:44px;padding:0 12px;background:transparent;color:var(--barink);border:2px dashed var(--barink);font-weight:700;font-size:15px}.ctl button[aria-pressed=true]{background:var(--barink);color:var(--bar);border-style:solid}.tabs a{min-height:44px;display:flex;align-items:center;padding:0 16px;color:var(--barink);text-decoration:none;font-weight:700;border:2px solid var(--barink)}
+.tabs a[aria-current=page]{background:var(--acc);color:var(--onacc);border-color:var(--acc)}
+#tabOk[aria-current=page]{background:var(--a2);border-color:var(--a2)}#tabSy[aria-current=page]{background:var(--a3);border-color:var(--a3)}#tabFr[aria-current=page]{background:var(--a4);border-color:var(--a4)}
+@media(max-width:600px){.top{position:static}.top .w>a{display:none}.tabs a{padding:0 10px;font-size:15px}}
+</style>
+<div class="top"><div class="w"><a href="#forside" style="color:var(--barink);text-decoration:none;margin-inline-end:auto"><b>Analysens værktøjskasse</b></a><nav class="tabs" aria-label="Temaer"><a id="tabHo" href="#forside">Start</a><a id="tabSt" href="#statistik">1 · Statistik</a><a id="tabOk" href="#oekonomi">2 · Økonomi</a><a id="tabSy" href="#styring">3 · Styring</a><a id="tabFr" href="#prognose">4 · Prognose</a></nav><div class="ctl"><button id="skinBtn" type="button">Lyst tema</button><button id="cbBtn" type="button" aria-pressed="false">Farveblind</button></div></div></div>
+
+
+
+<main id="forside" data-main>
+<style>
+.fhero{background:var(--bg);color:var(--ink);padding:clamp(36px,6vw,72px) 0 clamp(40px,6vw,80px)}
+.fhero .two{align-items:center}
+.fhero h1{font-size:clamp(40px,5.6vw,76px);line-height:.98;margin-bottom:18px}
+.fhero h1 span{display:block;color:var(--a1)}
+.fhero .lede{color:var(--mute);max-width:34ch}
+.by{display:flex;gap:14px;align-items:center;margin:26px 0 0;padding-top:18px;border-top:1px solid var(--line)}
+.by .ini{width:56px;height:56px;border-radius:50%;background:var(--a1);color:var(--onacc);display:grid;place-items:center;font-weight:800;font-size:22px;flex:none}
+.by b{display:block;font-size:19px;color:var(--ink)}.by small{color:var(--mute);font-size:15px}
+.cta{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px}.cta a{min-height:48px;display:inline-flex;align-items:center;padding:0 20px;font-weight:800;text-decoration:none;color:var(--onacc);background:var(--a1)}.cta a.ghost{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.stage{width:100%;height:auto;display:block}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
+@keyframes grow{0%,15%{transform:scaleY(.15)}45%,85%{transform:scaleY(1)}100%{transform:scaleY(.15)}}
+@keyframes swing{0%,100%{transform:rotate(-55deg)}50%{transform:rotate(40deg)}}
+@keyframes tilt{0%,100%{transform:rotate(-6deg)}50%{transform:rotate(6deg)}}
+@keyframes glow{0%,100%{opacity:.25}50%{opacity:.9}}
+@keyframes pop{0%,100%{transform:scale(1)}50%{transform:scale(1.35)}}
+@keyframes draw{0%{stroke-dashoffset:300}60%,100%{stroke-dashoffset:0}}
+.b1{animation:bob 4s ease-in-out infinite}.b2{animation:bob 4.6s ease-in-out .6s infinite}.b3{animation:bob 5s ease-in-out 1.1s infinite}.b4{animation:bob 4.3s ease-in-out 1.6s infinite}
+.gr{transform-box:fill-box;transform-origin:bottom;animation:grow 5s ease-in-out infinite}
+.sw{transform-box:fill-box;transform-origin:0% 50%;animation:swing 3.6s ease-in-out infinite}
+.tl{transform-box:fill-box;transform-origin:50% 0%;animation:tilt 3.2s ease-in-out infinite}
+.gw{animation:glow 2.6s ease-in-out infinite}.pp{transform-box:fill-box;transform-origin:center;animation:pop 2.2s ease-in-out infinite}
+.dl{stroke-dasharray:300;animation:draw 4s ease-out infinite alternate}
+</style>
+<div class="fhero">
+  <div class="w two">
+    <div>
+      <p style="color:var(--mute);margin:0 0 10px;font-size:15px">Interaktiv læreside i fire dele</p>
+      <h1>Analysens <span>værktøjskasse</span></h1>
+      <p class="lede">29 værktøjer til statistik og kommunal økonomi, forklaret uden formler. Med rigtige tal, knapper du kan trykke på, og en enkelt dårlig vittighed i ny og næ.</p>
+      <div class="cta"><a href="#statistik">Begynd med Del 1</a><a class="ghost" href="#dele">Se de fire dele</a></div>
+      <div class="by"><div class="ini" aria-hidden="true">HA</div><div><b>Henrik Astrup</b><small>Forfatter og udvikler · <a href="mailto:astrup@hotmail.com" style="color:var(--a1)">astrup@hotmail.com</a></small></div></div>
+    </div>
+    <svg class="stage" viewBox="0 0 560 460" role="img" aria-label="Animeret tegning: en åben værktøjskasse, hvor fire værktøjer svæver op: et punktdiagram, en vægt, et speedometer og en krystalkugle">
+      <circle cx="280" cy="240" r="200" fill="var(--bg2)"/>
+      <g class="b1">
+        <rect x="60" y="40" width="190" height="150" fill="var(--panel)" stroke="var(--a1)" stroke-width="3"/>
+        <line x1="78" y1="172" x2="236" y2="172" stroke="var(--line)" stroke-width="2"/><line x1="78" y1="172" x2="78" y2="58" stroke="var(--line)" stroke-width="2"/>
+        <line class="dl" x1="84" y1="160" x2="232" y2="70" stroke="var(--ink)" stroke-width="3"/>
+        <g fill="var(--a1)"><circle class="pp" cx="96" cy="150" r="6"/><circle cx="118" cy="152" r="5"/><circle cx="130" cy="132" r="5"/><circle class="pp" cx="152" cy="122" r="6" style="animation-delay:.5s"/><circle cx="170" cy="118" r="5"/><circle cx="188" cy="96" r="5"/><circle class="pp" cx="206" cy="92" r="6" style="animation-delay:1s"/><circle cx="222" cy="78" r="5"/><circle cx="110" cy="128" r="5"/><circle cx="196" cy="112" r="5"/></g>
+        <text x="155" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a1)">1 · Statistik</text>
+      </g>
+      <g class="b2">
+        <rect x="310" y="40" width="190" height="150" fill="var(--panel)" stroke="var(--a2)" stroke-width="3"/>
+        <rect x="399" y="70" width="12" height="96" fill="var(--ink)"/><rect x="370" y="164" width="70" height="10" fill="var(--ink)"/>
+        <g class="tl"><line x1="345" y1="74" x2="465" y2="74" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/>
+          <line x1="345" y1="74" x2="330" y2="118" stroke="var(--ink)" stroke-width="2"/><line x1="345" y1="74" x2="360" y2="118" stroke="var(--ink)" stroke-width="2"/><path d="M322 118 H368 A23 9 0 0 1 322 118Z" fill="var(--a2)"/>
+          <line x1="465" y1="74" x2="450" y2="118" stroke="var(--ink)" stroke-width="2"/><line x1="465" y1="74" x2="480" y2="118" stroke="var(--ink)" stroke-width="2"/><path d="M442 118 H488 A23 9 0 0 1 442 118Z" fill="var(--a2)"/></g>
+        <circle cx="405" cy="74" r="8" fill="var(--a2)"/>
+        <text x="405" y="30" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a2)">2 · Økonomi</text>
+      </g>
+      <g class="b3">
+        <rect x="60" y="230" width="190" height="150" fill="var(--panel)" stroke="var(--a3)" stroke-width="3"/>
+        <path d="M90 340 A65 65 0 0 1 220 340" fill="none" stroke="var(--line)" stroke-width="16"/>
+        <path d="M90 340 A65 65 0 0 1 132 282" fill="none" stroke="var(--ink)" stroke-width="16"/><path d="M132 282 A65 65 0 0 1 190 285" fill="none" stroke="var(--a3)" stroke-width="16"/><path d="M190 285 A65 65 0 0 1 220 340" fill="none" stroke="var(--neg)" stroke-width="16"/>
+        <line class="sw" x1="155" y1="340" x2="205" y2="340" stroke="var(--ink)" stroke-width="5" stroke-linecap="round"/><circle cx="155" cy="340" r="8" fill="var(--ink)"/>
+        <g fill="var(--a3)"><rect class="gr" x="96" y="352" width="10" height="18"/><rect class="gr" x="112" y="350" width="10" height="20" style="animation-delay:.3s"/><rect class="gr" x="188" y="348" width="10" height="22" style="animation-delay:.6s"/><rect class="gr" x="204" y="346" width="10" height="24" style="animation-delay:.9s"/></g>
+        <text x="155" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a3)">3 · Styring</text>
+      </g>
+      <g class="b4">
+        <rect x="310" y="230" width="190" height="150" fill="var(--panel)" stroke="var(--a4)" stroke-width="3"/>
+        <circle class="gw" cx="405" cy="296" r="52" fill="var(--a4)"/>
+        <circle cx="405" cy="296" r="44" fill="var(--a4)" stroke="var(--ink)" stroke-width="3"/>
+        <polyline class="dl" points="374,312 388,304 398,308 410,290 422,294 436,276" fill="none" stroke="var(--onacc)" stroke-width="4" stroke-linejoin="round"/>
+        <path d="M372 352 L386 338 L424 338 L438 352 Z" fill="var(--ink)"/><rect x="362" y="352" width="86" height="12" fill="var(--ink)"/>
+        <text x="405" y="220" text-anchor="middle" font-size="15" font-weight="800" fill="var(--a4)">4 · Prognose</text>
+      </g>
+      <path d="M140 430 H420 L400 400 H160 Z" fill="var(--a1)"/><rect x="250" y="388" width="60" height="14" rx="4" fill="none" stroke="var(--a1)" stroke-width="5"/>
+      <text x="280" y="452" text-anchor="middle" font-size="13" fill="var(--mute)">Værktøjskassen er åben</text>
+    </svg>
+  </div>
+</div>
+
+<style>
+.parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--ink);border:4px solid var(--ink)}@media(max-width:760px){.parts{grid-template-columns:minmax(0,1fr)}}
+.part{padding:clamp(20px,3vw,32px);color:var(--onacc);display:flex;flex-direction:column;text-decoration:none}
+.part .n{font-size:64px;font-weight:800;line-height:.9}.part h3{font-size:clamp(24px,3vw,30px);margin:10px 0 4px}.part .q{font-weight:700;font-size:18px;margin-bottom:10px}
+.part p{margin:0 0 12px}.part ul{margin:0 0 16px;padding-left:1.1em;font-size:15px;line-height:1.5}.part .go{margin-top:auto;font-weight:800}.part:hover .go{text-decoration:underline}.part .sig{display:block;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,.25);font-size:14px}
+</style>
+<section id="dele">
+  <div class="w">
+    <h2>Fire dele, fire slags spørgsmål</h2>
+    <p>Værktøjskassen er bygget op omkring de spørgsmål, man møder i en kommunes centrale økonomifunktion. Hver del svarer på én type spørgsmål, og hvert værktøj starter med det spørgsmål, det kan besvare. Du kan læse delene i rækkefølge eller hoppe direkte til det, du har brug for.</p>
+    <div class="parts">
+      <a class="part" href="#statistik" style="background:var(--a1)"><span class="n">1</span><h3>Statistik</h3><span class="q">Hvad siger data?</span><p>Find mønstre, sammenhænge og fælder i tallene. Fra gennemsnit og median til regression og klyngeanalyse.</p><ul><li>Gennemsnit, median, korrelation og regression</li><li>Sammenligning af grupper, tidsserier og klynger</li><li>Quiz: hvilket værktøj passer til opgaven?</li></ul><span class="go">7 værktøjer og en quiz →</span><small class="sig">Henrik Astrup · astrup@hotmail.com</small></a>
+      <a class="part" href="#oekonomi" style="background:var(--a2)"><span class="n">2</span><h3>Økonomi</h3><span class="q">Hvad skal vi vælge?</span><p>Værktøjer til beslutninger: Hvad koster det, hvad får vi for pengene, og hvor sikre er vi?</p><ul><li>Mængde-pris, budgetkonsekvens og business case</li><li>Følsomhed, break-even og nutidsværdi</li><li>Korrigeret benchmarking og multikriterieanalyse</li></ul><span class="go">10 værktøjer →</span><small class="sig">Henrik Astrup · astrup@hotmail.com</small></a>
+      <a class="part" href="#styring" style="background:var(--a3)"><span class="n">3</span><h3>Styring</h3><span class="q">Holder budgettet?</span><p>Følg med i løbet af året, opdag afvigelser i tide, og forklar dem, så direktionen kan handle.</p><ul><li>Afvigelsesanalyse og forbrugsprognose</li><li>Budgetbro og faste priser</li><li>Risikomatrix og KPI-tavle</li></ul><span class="go">6 værktøjer →</span><small class="sig">Henrik Astrup · astrup@hotmail.com</small></a>
+      <a class="part" href="#prognose" style="background:var(--a4)"><span class="n">4</span><h3>Prognose</h3><span class="q">Hvad kan vi regne med?</span><p>Kommunens indtægter efter tilskud og udligning, og et kig frem på befolkning, prognoser og kassebeholdning.</p><ul><li>Marginaleffekter og tilflytterøkonomi</li><li>Selvbudgettering eller statsgaranti</li><li>Kohortemodel, prognosers træfsikkerhed og likviditet</li></ul><span class="go">6 værktøjer →</span><small class="sig">Henrik Astrup · astrup@hotmail.com</small></a>
+    </div>
+  </div>
+</section>
+
+<style>
+.steps{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:24px}@media(max-width:760px){.steps{grid-template-columns:minmax(0,1fr)}}
+.steps div{border-top:4px solid var(--ink);padding-top:12px}.steps b{display:block;font-size:20px;margin-bottom:4px}
+.facts4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin:24px 0}@media(max-width:760px){.facts4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.facts4 div{border-top:4px solid var(--ink);padding-top:8px}.facts4 .big{display:block}.facts4 small{color:var(--mute);font-size:14px}
+</style>
+<section style="background:var(--bg2)">
+  <div class="w">
+    <h2>Sådan bruger du siden</h2>
+    <div class="steps">
+      <div><b>Start med spørgsmålet</b>Hver del har en oversigt, hvor du finder dit spørgsmål og springer direkte til det værktøj, der kan besvare det.</div>
+      <div><b>Tryk og træk</b>Næsten alle værktøjer har knapper og skydere. Fjern de rigeste kommuner, skift prisniveau, eller vælg et pessimistisk scenarie, og se, hvordan konklusionen flytter sig.</div>
+      <div><b>Vælg dine farver</b>Knapperne øverst til højre skifter mellem mørkt og lyst tema og en farveblindvenlig palet, hvor rød og grøn ikke skal skelnes. Dit valg huskes til næste gang.</div>
+      <div><b>Læs pointen</b>Hvert værktøj slutter med en kort pointe om, hvornår det er nyttigt, og hvad man skal passe på. Og ja, der er også en vittighed i kursiv.</div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="w two">
+    <div>
+      <h2>Bygget på rigtige tal</h2>
+      <p>Hvor det er muligt, bruger eksemplerne rigtige tal, hentet direkte fra kilderne. Det gør det lettere at se, hvordan værktøjerne virker i praksis, og hvorfor valget af datagrundlag betyder noget.</p>
+      <p>Hvor rigtige tal ikke giver mening, fx ved en business case for en opdigtet indsats, står det tydeligt ved eksemplet.</p>
+      <p class="joke" style="--acc:var(--a1)">Alle tal er ægte, undtagen dem der ikke er. De står med småt.</p>
+    </div>
+    <div>
+      <div class="facts4">
+        <div><span class="big">98</span><small>kommuner i sammenligningerne</small></div>
+        <div><span class="big">11</span><small>befolkningsprognoser holdt op mod virkeligheden</small></div>
+        <div><span class="big">29</span><small>værktøjer i fire dele</small></div>
+        <div><span class="big">2008</span><small>første år i de længste tidsserier</small></div>
+      </div>
+      <p class="small mute">Kilder: Danmarks Statistik (folketal, fødsler, befolkningsprognoser og kommunale regnskaber), Indenrigs- og Sundhedsministeriets beregninger af tilskud og udligning 2026 og 2027 samt PL-faktorer fra budgetvejledningen. Den fulde kildeliste står nederst på siden.</p>
+    </div>
+  </div>
+</section>
+
+<style>.author{background:var(--panel);color:var(--ink);padding:clamp(40px,6vw,64px) 0}.author .two{align-items:center}.author .ini{width:120px;height:120px;border-radius:50%;background:var(--a1);color:var(--onacc);display:grid;place-items:center;font-weight:800;font-size:44px}.author p{max-width:60ch}</style>
+<div class="author">
+  <div class="w" style="display:flex;gap:clamp(20px,4vw,48px);align-items:center;flex-wrap:wrap">
+    <div class="ini" aria-hidden="true">HA</div>
+    <div style="flex:1 1 300px">
+      <p style="opacity:.7;margin:0 0 4px;font-size:15px">Forfatter og udvikler</p>
+      <h2 style="margin:0 0 10px">Henrik Astrup</h2>
+      <p>Værktøjskassen er skrevet og udviklet af Henrik Astrup som en praktisk introduktion til de metoder, der gør tal til beslutninger.</p>
+      <p>Spørgsmål, rettelser og gode idéer er meget velkomne på <a href="mailto:astrup@hotmail.com" style="color:var(--a1);font-weight:700">astrup@hotmail.com</a>.</p>
+      <p style="margin:0"><a href="#statistik" style="color:var(--a1);font-weight:800">Åbn værktøjskassen →</a></p>
+    </div>
+  </div>
+</div>
+</main>
+
+<main id="statistik" data-main hidden>
+
+<style>
+header{padding:clamp(28px,5vw,56px) 0 clamp(40px,6vw,72px)}
+header h1{font-size:clamp(40px,7vw,68px)}
+.lede{font-size:clamp(18px,2.2vw,21px)}
+.rbox{background:var(--con);padding:clamp(16px,3vw,28px)}
+.rval{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.nav{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:20px;font-weight:700}.nav a{color:var(--ink);text-decoration-thickness:2px;text-underline-offset:4px;min-height:32px}
+</style>
+<header class="w">
+  <div class="two">
+    <div>
+      <p class="mute small">Del 1 af 2 · Hvad siger data? · Henrik Astrup</p>
+      <h1>Statistikkens værktøjskasse</h1>
+      <p class="lede">Statistik handler mest om at stille det rigtige spørgsmål. Hvert værktøj her svarer på et bestemt spørgsmål. Du skal ikke regne noget. Du skal bare forstå, <b>hvornår</b> man bruger hvert værktøj, og <b>hvad det kan fortælle dig</b>.</p>
+      <p>Siden har fire dele: Del 1 handler om at finde mønstre i data, Del 2 om økonomiske beslutninger, Del 3 om styring i løbet af året og Del 4 om indtægter og prognoser. Eksemplerne bruger så vidt muligt rigtige tal: kommunernes økonomi fra Indenrigs- og Sundhedsministeriets tilskudsberegning for 2027 og befolkningstal fra Danmarks Statistik.</p>
+      <p class="joke">Ingen kommuner kom til skade under fremstillingen af disse diagrammer. Gentofte blev dog flyttet rundt et par gange.</p>
+      <div class="nav"><a href="#midten">Midten</a><a href="#korrelation">Korrelation</a><a href="#faelden">Fælden</a><a href="#regression">Regression</a><a href="#grupper">Grupper</a><a href="#tid">Tidsserier</a><a href="#klynger">Klynger</a><a href="#quiz">Quiz</a></div>
+    </div>
+    <div class="rbox">
+      <h3>Prøv selv: hvad betyder et tal for "sammenhæng"?</h3>
+      <svg id="rdemo" class="chart" role="img" aria-label="Punktdiagram, der ændrer sig med skyderen"></svg>
+      <div class="rval"><span>Korrelation (r)</span><span class="big" id="rnum">0,00</span></div>
+      <input type="range" id="rsl" min="-100" max="100" value="70" aria-label="Korrelation fra minus 1 til plus 1">
+      <p id="rtxt" style="margin:0;font-weight:700"></p>
+    </div>
+  </div>
+</header>
+
+<style>
+.guide{display:grid;gap:2px;background:var(--con);border:2px solid var(--con)}
+.guide a{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:16px;padding:14px 16px;background:var(--bg);color:var(--ink);text-decoration:none;align-items:center}
+.guide a:hover{background:var(--con2)}.guide b{font-size:18px}.guide span{font-weight:700}.guide span::after{content:" →"}
+@media(max-width:560px){.guide a{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section>
+  <div class="w">
+    <h2>Start med spørgsmålet, ikke med værktøjet</h2>
+    <p>Når man har en bunke tal, er det fristende at gå direkte til en smart metode. Men det første skridt er altid at spørge: <i>Hvad vil jeg gerne vide?</i> Her er de mest almindelige spørgsmål og det værktøj, der passer til hvert.</p>
+    <div class="guide" id="guide"></div>
+  </div>
+</section>
+
+<style>
+.facts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:20px 0}@media(max-width:560px){.facts{grid-template-columns:minmax(0,1fr)}}
+.facts div{border-top:4px solid var(--ink);padding-top:8px}.facts small{display:block;color:var(--mute);font-size:14px}
+</style>
+<section id="midten">
+  <div class="w two">
+    <div>
+      <h2>Gennemsnit og median: hvad er "normalt"?</h2>
+      <p class="joke">Hvis Gentofte flytter ind i et mødelokale, bliver alle i lokalet i gennemsnit rigere. Ingen har dog fået mere i lønningsposen.</p>
+      <p><b>Spørgsmålet:</b> Hvordan ser en typisk kommune ud?</p>
+      <p><b>Gennemsnittet</b> lægger alle tal sammen og deler dem ud ligeligt. <b>Medianen</b> er tallet i midten, hvis du stiller alle på række fra lavest til højest. Halvdelen ligger under, halvdelen over.</p>
+      <p>Diagrammet viser, hvor mange penge kommunerne kan opkræve skat af pr. indbygger (det kaldes <i>beskatningsgrundlaget</i>). Hver prik er én kommune. Hvidovre er gul.</p>
+      <div class="tip"><p><b>Husk:</b> Få meget store tal trækker gennemsnittet op, men medianen er ligeglad. Når nogle få er ekstreme, som indkomster, huspriser eller her de rigeste kommuner, er medianen tit et bedre bud på "det typiske".</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Vælg kommuner"><button id="mAll" aria-pressed="true">Alle 98 kommuner</button><button id="mCut" aria-pressed="false">Fjern de 4 rigeste</button></div>
+      <svg id="strip" class="chart" role="img" aria-label="Prikdiagram over beskatningsgrundlag pr. indbygger i alle kommuner"></svg>
+      <div class="facts"><div><small>Gennemsnit</small><span class="big" id="mMean"></span></div><div><small>Median</small><span class="big" id="mMed"></span></div><div><small>Forskel</small><span class="big" id="mDiff"></span></div></div>
+      <p class="small mute">Tusind kroner pr. indbygger. Prøv at fjerne Gentofte, Rudersdal, Hørsholm og Lyngby-Taarbæk: Gennemsnittet falder tydeligt, mens medianen næsten ikke flytter sig.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+.scale{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:2px;margin:16px 0;font-size:14px;text-align:center}
+.scale div{background:var(--con);padding:10px 4px;line-height:1.25}.scale b{display:block;font-size:17px}
+.pick{min-height:28px;font-weight:700;margin-top:6px}
+</style>
+<section id="korrelation">
+  <div class="w two">
+    <div>
+      <h2>Korrelation: hænger to ting sammen?</h2>
+      <p class="joke">Korrelation er som sladder: Den fortæller dig, at to ting ses sammen, men ikke hvorfor.</p>
+      <p><b>Spørgsmålet:</b> Når det ene tal er højt, er det andet så også højt, eller lavt, eller er der ingen sammenhæng?</p>
+      <p>Korrelation måles med ét tal, <b>r</b>, der altid ligger mellem −1 og +1. Fortegnet siger, hvilken vej sammenhængen går. Størrelsen siger, hvor tæt prikkerne ligger på en lige linje.</p>
+      <div class="scale"><div><b>−1</b>perfekt modsat</div><div><b>−0,5</b>tydelig modsat</div><div><b>0</b>ingen</div><div><b>+0,5</b>tydelig samme vej</div><div><b>+1</b>perfekt samme vej</div></div>
+      <p><b>Eksemplet:</b> Kommuner med mange penge at beskatte (vandret) har typisk en <i>lavere</i> skatteprocent (lodret). Med alle 98 kommuner er r <mark>−0,50</mark>: en tydelig, men langtfra perfekt sammenhæng.</p>
+      <p><b>Prøv at ændre datagrundlaget</b> med knapperne over diagrammet. Fjerner du de 5 rigeste kommuner (Gentofte, Rudersdal, Hørsholm, Lyngby-Taarbæk og Dragør), falder r fra −0,50 til −0,31. En stor del af korrelationen skyldes altså nogle få ekstreme kommuner. Fjerner du de 4 økommuner, sker der næsten ingenting. Det er en vigtig pointe: <b>Tjek altid, om få enheder styrer resultatet.</b></p>
+      <div class="tip"><p><b>Brug den</b> til at finde mulige sammenhænge hurtigt, fx når du har mange tal og vil vide, hvor du skal kigge nærmere. <b>Men pas på:</b> Korrelation måler kun lige linjer, og den siger intet om, hvad der er årsag til hvad.</p></div>
+    </div>
+    <div>
+      <div class="seg fset" data-for="1" role="group" aria-label="Vælg datagrundlag"><button data-f="all" aria-pressed="true">Alle 98</button><button data-f="rich" aria-pressed="false">Uden de 5 rigeste</button><button data-f="oe" aria-pressed="false">Uden økommunerne</button></div>
+      <svg id="sc1" class="chart" role="img" aria-label="Punktdiagram: beskatningsgrundlag og skatteprocent for 98 kommuner"></svg>
+      <p class="big" id="r1" style="margin:8px 0 0"></p><p class="pick" id="sc1p">Tryk på en prik for at se kommunen.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faelden" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>Fælden: sammenhæng er ikke det samme som årsag</h2>
+      <p class="joke">I de dele af Europa, hvor der er flest storke, fødes der også flest børn. Storkene får stadig ikke æren for det.</p>
+      <p>Tæl antallet af småbørn (0–5 år) og antallet af meget gamle (85+) i hver kommune. Korrelationen er hele <mark>+0,87</mark>. Betyder det, at småbørn får folk til at blive gamle?</p>
+      <p>Selvfølgelig ikke. Der gemmer sig en <b>tredje faktor</b>: kommunens størrelse. Store kommuner har mange af alt. Tryk på "Andel af befolkningen", så tager vi højde for størrelsen. Så vender sammenhængen og bliver <b>−0,71</b>: kommuner med en stor andel småbørn har en lille andel meget gamle.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Tommelfingerregel:</b> Når to ting hænger sammen, så spørg altid: Kan noget tredje forklare begge dele? Det klassiske eksempel: Salget af is og antallet af drukneulykker stiger sammen, fordi begge sker om sommeren.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Vælg måling"><button id="tCnt" aria-pressed="true">Antal personer</button><button id="tShr" aria-pressed="false">Andel af befolkningen</button></div>
+      <svg id="sc2" class="chart" role="img" aria-label="Punktdiagram: småbørn og meget gamle i kommunerne"></svg>
+      <p class="pick" id="sc2p"></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.pred{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin:8px 0}.pred small{display:block;color:var(--mute);font-size:14px}
+</style>
+<section id="regression">
+  <div class="w two">
+    <div>
+      <h2>Regression: hvor meget betyder det ene for det andet?</h2>
+      <p class="joke">Alle modeller er forkerte, men nogle er nyttige. Statistikeren George Box sagde noget lignende, og han havde ret.</p>
+      <p><b>Spørgsmålet:</b> Hvis X stiger, hvor meget ændrer Y sig så, i tal?</p>
+      <p>Korrelation siger <i>at</i> der er en sammenhæng. Regression siger <i>hvor stor</i> den er. Den tegner den linje, der passer bedst gennem prikkerne, og den linje kan du bruge til at lave et bud.</p>
+      <p><b>Linjen fortæller:</b> For hver 10.000 kr. mere i beskatningsgrundlag pr. indbygger har kommunerne i gennemsnit en skatteprocent, der er <mark id="slope">ca. 0,07 procentpoint lavere</mark>.</p>
+      <p><b>Hvor godt passer linjen?</b> Det måles med <b>R²</b>. Her er R² = <b id="r2">0,25</b>. Med alle 98 kommuner betyder det, at forskelle i beskatningsgrundlag kan forklare omkring en fjerdedel af forskellene i skatteprocent. Resten skyldes andre ting, fx udgifter, politiske valg og historik.</p>
+      <div class="tip"><p><b>Afstanden fra prik til linje</b> kaldes en <i>rest</i> (residual). Den viser, om en kommune ligger højere eller lavere end "forventet". <span id="hvres">Hvidovre ligger næsten præcis på linjen: Forventet 25,4 %, faktisk 25,4 %.</span></p><p><b>Skift datagrundlag</b> og se, hvad der sker. Uden de 5 rigeste er hældningen næsten den samme, men R² falder fra 0,25 til 0,09. Linjen fortæller stadig den samme historie, men prikkerne ligger langt mere spredt omkring den, så den forklarer meget mindre. Hældning og R² er altså to forskellige ting.</p></div>
+      <p class="small mute">Avanceret: <b>Multipel regression</b> bruger flere forklarende tal på én gang og kan fx svare på, om indkomsten betyder noget, når man har taget højde for alder.</p>
+    </div>
+    <div>
+      <div class="seg fset" data-for="3" role="group" aria-label="Vælg datagrundlag"><button data-f="all" aria-pressed="true">Alle 98</button><button data-f="rich" aria-pressed="false">Uden de 5 rigeste</button><button data-f="oe" aria-pressed="false">Uden økommunerne</button></div>
+      <svg id="sc3" class="chart" role="img" aria-label="Punktdiagram med regressionslinje"></svg>
+      <label for="xsl" style="font-weight:700">Vælg et beskatningsgrundlag pr. indbygger</label>
+      <input type="range" id="xsl" min="210" max="530" value="255">
+      <div class="pred"><div><small>Hvis beskatningsgrundlaget er</small><span class="big" id="px"></span></div><div><small>forudsiger linjen en skatteprocent på</small><span class="big" id="py"></span></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.rows{display:grid;gap:14px;margin:20px 0}.row{display:grid;grid-template-columns:8.5em minmax(0,1fr);gap:12px;align-items:center}
+.row svg{width:100%;height:34px;display:block}.row b{font-size:15px;line-height:1.2}.row small{display:block;font-weight:400;color:var(--mute)}
+@media(max-width:520px){.row{grid-template-columns:minmax(0,1fr);gap:2px}}
+</style>
+<section id="grupper">
+  <div class="w">
+    <div class="two">
+      <div>
+        <h2>Sammenligning af grupper: er forskellen ægte?</h2>
+      <p class="joke">En p-værdi er ikke sandsynligheden for, at du har ret. Det er en af statistikkens mest skuffende nyheder.</p>
+        <p><b>Spørgsmålet:</b> Er gruppe A reelt anderledes end gruppe B, eller er forskellen bare tilfældig støj?</p>
+        <p>Kommunerne i Region Hovedstaden har i gennemsnit et beskatningsgrundlag på <b>297.000 kr.</b> pr. indbygger. Resten af landet ligger på <b>239.000 kr.</b> Men inden for hver region er der store forskelle. Er forskellen mellem grupperne stor <i>i forhold til</i> forskellene inden i grupperne?</p>
+      </div>
+      <div>
+        <p>Det er præcis det, en <b>t-test</b> (to grupper) eller en <b>ANOVA</b> (tre eller flere grupper) undersøger. Testen giver en <b>p-værdi</b>:</p>
+        <div class="tip"><p>p-værdien svarer på: <i>Hvis der i virkeligheden ingen forskel var, hvor tit ville vi så se en så stor forskel bare ved tilfældighed?</i></p><p>Her er p = 0,0004. Det svarer til ca. 4 gange ud af 10.000. Altså meget usandsynligt. Normalt kalder man en forskel "statistisk signifikant", når p er under 0,05 (5 ud af 100).</p></div>
+        <p class="small mute">Strengt taget har vi alle 98 kommuner med, ikke en stikprøve. Her bruges testen derfor til at vurdere, om forskellen er stor i forhold til den naturlige variation mellem kommunerne.</p>
+      </div>
+    </div>
+    <div class="rows" id="regs"></div>
+    <p class="small mute">Hver streg er en kommune (tusind kr. pr. indbygger). Den sorte firkant er regionens gennemsnit. Hvidovre er gul. Bemærk, at Hovedstaden spænder fra Ishøj til Gentofte.</p>
+  </div>
+</section>
+
+<style>
+.months{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;align-items:end;height:150px;margin:12px 0 4px}
+.months div{background:var(--con);position:relative}.months div.hi{background:var(--y)}.months div.lo{background:var(--ink)}
+.mlab{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;font-size:13px;text-align:center;color:var(--mute)}
+</style>
+<section id="tid">
+  <div class="w">
+    <div class="two">
+      <div>
+        <h2>Tidsserier: hvor er vi på vej hen?</h2>
+      <p class="joke">Toppen i juli og august passer fint med ni måneder efter oktobers og novembers lange, mørke aftener. Mere siger vi ikke.</p>
+        <p><b>Spørgsmålet:</b> Hvordan udvikler noget sig over tid, og hvad kan vi forvente fremover?</p>
+        <p>Et tal, der måles igen og igen, fx hver måned, er en <b>tidsserie</b>. Den kan næsten altid deles op i tre dele:</p>
+        <p><b>1. Trend:</b> den lange bevægelse op eller ned.<br><b>2. Sæson:</b> mønstre, der gentager sig hvert år.<br><b>3. Støj:</b> tilfældige udsving, der ikke betyder noget.</p>
+        <p>Grafen viser antal fødte i Danmark pr. måned. Den lange udvikling er svær at se i de rå tal, så tryk på "Trend". Så ser du et tydeligt fald efter 2021 og en stigning igen i 2025.</p>
+      </div>
+      <div>
+        <div class="seg" role="group" aria-label="Vælg visning"><button id="fRaw" aria-pressed="true">Rå tal</button><button id="fTr" aria-pressed="false">Trend</button></div>
+        <svg id="ts" class="chart" role="img" aria-label="Linjediagram over fødte pr. måned i Danmark"></svg>
+        <h3 style="margin-top:20px">Sæsonen: der fødes flest børn om sommeren</h3>
+        <div class="months" id="months"></div><div class="mlab"><span>J</span><span>F</span><span>M</span><span>A</span><span>M</span><span>J</span><span>J</span><span>A</span><span>S</span><span>O</span><span>N</span><span>D</span></div>
+        <p class="small mute">Fødsler i hver måned i forhold til årets gennemsnit, 2016–2025. I juli fødes ca. 10 % flere end normalt, i februar og december ca. 8 % færre.</p>
+      </div>
+    </div>
+    <div class="two" style="margin-top:40px">
+      <div>
+        <h3>Brug trenden til at fremskrive, men med forsigtighed</h3>
+        <p>Hvidovres befolkning er vokset fra 49.380 i starten af 2008 til 54.267 i 4. kvartal 2026. Man kan forlænge trenden for at lave et skøn. En rigtig befolkningsprognose gør dog mere end det: Den regner også med fødsler, dødsfald, flytninger og nye boliger. En trend fortæller nemlig kun, hvad der <i>er sket</i>, ikke hvorfor.</p>
+      </div>
+      <svg id="pop" class="chart" role="img" aria-label="Linjediagram over Hvidovres befolkning 2008-2026"></svg>
+    </div>
+  </div>
+</section>
+
+<style>
+.cl{display:grid;gap:10px;margin:16px 0}.cl div{display:grid;grid-template-columns:22px minmax(0,1fr);gap:10px;align-items:start;font-size:15px;line-height:1.4}
+.cl i{width:18px;height:18px;border-radius:50%;margin-top:2px;display:block;border:2px solid var(--ink)}
+</style>
+<section id="klynger" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>Klyngeanalyse: hvem ligner hinanden?</h2>
+      <p class="joke">Klyngeanalyse er ligesom en familiefest: Alle finder hurtigt hen til dem, de ligner mest.</p>
+      <p><b>Spørgsmålet:</b> Kan vi dele en masse enheder op i grupper, hvor medlemmerne ligner hinanden?</p>
+      <p>Her får computeren to oplysninger om hver kommune: beskatningsgrundlaget og det <i>socioøkonomiske udgiftsbehov</i> pr. indbygger. Det sidste er et mål for, hvor mange udgifter kommunen kan forvente pga. fx ledighed og lav uddannelse. Computeren finder selv fire grupper, uden at vi fortæller den hvordan.</p>
+      <div class="cl" id="cl"></div>
+      <div class="tip" style="background:var(--bg)"><p><b>Brug den</b> til at finde sammenlignelige kommuner til benchmarking. Det er mere retfærdigt at sammenligne Hvidovre med kommuner, der ligner, end med landsgennemsnittet. <b>Pas på:</b> Grupperne afhænger helt af, hvilke oplysninger du giver computeren, og hvor mange grupper du beder om.</p></div>
+    </div>
+    <div>
+      <svg id="sc4" class="chart" role="img" aria-label="Punktdiagram med kommunerne farvet efter klynge"></svg>
+      <p class="pick" id="sc4p">Tryk på en prik for at se kommunen.</p>
+      <p class="small"><b>Hvidovres gruppe:</b> <span id="hvgrp"></span></p>
+    </div>
+  </div>
+</section>
+
+<style>
+.more{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 40px}@media(max-width:700px){.more{grid-template-columns:minmax(0,1fr)}}
+.more div{border-top:4px solid var(--ink);padding-top:12px}
+</style>
+<section>
+  <div class="w">
+    <h2>To værktøjer mere i kassen</h2>
+    <div class="more">
+      <div><h3>Chi-i-anden-test: hænger kategorier sammen?</h3><p>Bruges, når dine data ikke er tal, men kategorier: ja/nej, region, køn, uddannelse. Testen undersøger, om fordelingen i én gruppe er anderledes end i en anden. Eksempel: Svarer mænd og kvinder forskelligt på, om de er tilfredse med kommunens service? Den giver også en p-værdi, som du læser på samme måde som ved t-testen.</p></div>
+      <div><h3>Faktoranalyse og PCA: kan mange tal koges ned?</h3><p>Har du 20 oplysninger om hver kommune, og mange af dem hænger sammen (ledighed, indkomst og uddannelse følges ofte ad), kan disse metoder finde de få "skjulte" dimensioner bag dem. Det bruges til at bygge indeks, der samler mange tal i ét, fx et mål for trivsel eller velstand.</p></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.q{border-top:2px solid var(--ink);padding:18px 0}.q p{font-weight:700;font-size:18px;margin-bottom:10px}
+.q .seg button{border-width:2px;font-weight:500}.q .seg button.ok{background:var(--y);color:var(--onacc);border-color:var(--onacc)}.q .seg button.no{opacity:.45;text-decoration:line-through}
+.fb{min-height:26px;font-size:15px}#score{font-weight:800}
+</style>
+<section id="quiz">
+  <div class="w">
+    <h2>Quiz: hvilket værktøj ville du bruge?</h2>
+      <p class="joke">Ingen kommunaløkonomer blev bedømt under denne quiz. Kun deres værktøjsvalg.</p>
+    <p>Læs spørgsmålet og vælg det værktøj, der passer bedst. Point: <span id="score">0 af 6</span></p>
+    <div id="qs"></div>
+  </div>
+</section>
+
+</main>
+
+<main id="oekonomi" data-main hidden>
+<header class="w">
+  <div class="two">
+    <div>
+      <p class="mute small">Del 2 af 2 · Hvad skal vi vælge? · Henrik Astrup</p>
+      <h1>Økonomiens værktøjskasse</h1>
+      <svg class="illu" viewBox="0 0 420 150" role="img" aria-label="Tegning af en vægt med mønter på den ene side og et hjerte på den anden">
+        <rect x="200" y="30" width="20" height="104" fill="var(--ink)"/><rect x="150" y="132" width="120" height="14" fill="var(--ink)"/>
+        <line x1="90" y1="44" x2="330" y2="30" stroke="var(--ink)" stroke-width="8" stroke-linecap="round"/><circle cx="210" cy="36" r="10" fill="var(--acc)" stroke="var(--ink)" stroke-width="4"/>
+        <line x1="90" y1="44" x2="62" y2="96" stroke="var(--ink)" stroke-width="2"/><line x1="90" y1="44" x2="118" y2="96" stroke="var(--ink)" stroke-width="2"/><path d="M52 96 H128 A38 14 0 0 1 52 96Z" fill="var(--ink)"/>
+        <line x1="330" y1="30" x2="302" y2="82" stroke="var(--ink)" stroke-width="2"/><line x1="330" y1="30" x2="358" y2="82" stroke="var(--ink)" stroke-width="2"/><path d="M292 82 H368 A38 14 0 0 1 292 82Z" fill="var(--ink)"/>
+        <ellipse cx="78" cy="88" rx="14" ry="5" fill="var(--acc)" stroke="var(--ink)" stroke-width="2"/><ellipse cx="78" cy="81" rx="14" ry="5" fill="var(--acc)" stroke="var(--ink)" stroke-width="2"/><ellipse cx="100" cy="88" rx="14" ry="5" fill="var(--acc)" stroke="var(--ink)" stroke-width="2"/>
+        <path d="M330 78 C312 64 316 50 326 52 C330 53 330 58 330 58 C330 58 330 53 334 52 C344 50 348 64 330 78Z" fill="var(--neg)"/>
+        <text x="90" y="128" font-size="13" text-anchor="middle" fill="var(--mute)">Kroner</text><text x="330" y="112" font-size="13" text-anchor="middle" fill="var(--mute)">Alt det andet</text>
+      </svg>
+      <p class="joke">Økonomi er kunsten at vælge, hvad man ikke skal have. Det gør det ikke mere populært.</p>
+      <p class="lede">Statistik beskriver, hvordan verden ser ud. Økonomiske analyser hjælper med at <b>vælge</b>: Hvad koster det, hvad får vi for pengene, og hvor sikre er vi?</p>
+      <p>Her er de 10 værktøjer, der efter min vurdering er mest nyttige i en kommunes centrale økonomifunktion, sorteret efter vigtighed. Under hvert værktøj kan du trykke på knapper og ændre forudsætningerne og se, hvordan konklusionen flytter sig.</p>
+      <p class="small mute">Værktøj 1 og 5 bruger rigtige tal fra Danmarks Statistik og ministeriets tilskudsberegning. De øvrige bruger et gennemgående, opdigtet eksempel, så du kan se mekanikken.</p>
+    </div>
+    <div class="guide" id="guide2"></div>
+  </div>
+</header>
+
+<style>
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:16px;margin:16px 0}.kpis div{border-top:4px solid var(--ink);padding-top:8px}.kpis small{display:block;color:var(--mute);font-size:14px;line-height:1.3}.kpis .big{font-size:clamp(28px,4.5vw,40px)}
+.yt{width:100%;border-collapse:collapse;font-size:15px;margin:12px 0}.yt th,.yt td{padding:8px 6px;border-bottom:1px solid var(--con);text-align:right}.yt th:first-child,.yt td:first-child{text-align:left}.yt thead th{border-bottom:2px solid var(--ink)}.yt tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+.bars{display:grid;gap:8px;margin:12px 0}.bar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 6.5em;gap:10px;align-items:center;font-size:15px}.bar .t{height:26px;background:var(--con);position:relative}.bar .f{position:absolute;top:0;bottom:0;background:var(--ink)}.bar .f.pos{background:var(--ink)}.bar .f.neg{background:var(--neg)}.bar .f.acc{background:var(--acc)}.bar b{text-align:right;font-variant-numeric:tabular-nums}
+.case{background:var(--panel);color:var(--ink);padding:clamp(18px,3vw,28px);margin:0 0 8px}.case h3{color:var(--acc)}.case p{max-width:none}.case dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 24px;margin:0}.case dt{font-size:14px;opacity:.75}.case dd{margin:0;font-weight:800;font-size:19px}
+label.sl{display:block;font-weight:700;margin-top:8px}label.sl span{float:right;font-variant-numeric:tabular-nums}
+</style>
+
+<section id="maengde">
+  <div class="w two">
+    <div>
+      <h2>1. Mængde-pris: hvorfor stiger udgiften?</h2>
+      <p class="joke">Ældre bliver flere, og børn bliver dyrere. Det lyder som overskriften på hvert eneste budgetseminar siden 2007.</p>
+      <p><b>Spørgsmålet:</b> Skyldes en udgiftsstigning, at der er <i>flere brugere</i>, eller at hver bruger er blevet <i>dyrere</i>?</p>
+      <p>Grundideen er simpel: <b>Udgift = antal × pris pr. styk</b>. Kender man begge dele, kan en udgiftsændring deles op i en <b>mængdeeffekt</b> og en <b>priseffekt</b>. Det er grundlaget for demografiregulering og budgetfremskrivning.</p>
+      <p><b>Rigtige tal for Hvidovre:</b> Udgifterne til dagtilbud steg fra 2019 til 2025, selvom der blev <i>færre</i> 0–5-årige. Hele stigningen skyldes altså, at hvert barn er blevet dyrere. På ældreområdet er det omvendt en blanding: flere 80+-årige og dyrere pr. person.</p>
+      <div class="tip"><p><b>Pas på:</b> Prisen her er i løbende priser. Priseffekten indeholder derfor både almindelig løn- og prisudvikling og reelle serviceløft. For at skille dem ad omregner man til faste priser (PL-omregning). "Pris" er her nettoudgift pr. indbygger i aldersgruppen, ikke pr. indskrevet barn eller visiteret borger.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Vælg område"><button id="mpD" aria-pressed="true">Dagtilbud (0–5 år)</button><button id="mpA" aria-pressed="false">Ældrepleje (80+ år)</button></div>
+      <h3>Hvad drev ændringen fra 2019 til 2025?</h3>
+      <div class="bars" id="mpBars"></div>
+      <div class="kpis" id="mpK"></div>
+      <h3 style="margin-top:24px">Fremskrivning år for år</h3>
+      <label class="sl" for="mpG">Reel vækst i pris pr. person pr. år <span id="mpGv"></span></label>
+      <input type="range" id="mpG" min="0" max="3" step=".5" value="0">
+      <div class="scroll"><table class="yt" id="mpT"></table></div>
+      <p class="small mute">Antal: Danmarks Statistiks befolkningsfremskrivning 2026 for Hvidovre. Kommunens egen prognose kan afvige. Udgift i 2025-priser.</p>
+    </div>
+  </div>
+</section>
+
+<section id="budget" style="background:var(--bg2)">
+  <div class="w">
+    <div class="case">
+      <h3>Det gennemgående eksempel (opdigtet): elektroniske medicindispensere i hjemmeplejen</h3>
+      <p>En dispenser hos borgeren afgiver selv medicinen på de rigtige tidspunkter. Så skal hjemmeplejen ikke komme forbi lige så tit. Værktøj 2, 3, 4 og 7 bruger dette eksempel.</p>
+      <dl id="caseDl"></dl>
+    </div>
+    <div class="two" style="margin-top:32px">
+      <div>
+        <h2>2. Budgetkonsekvens: hvad betyder det år for år?</h2>
+      <p class="joke">Sparet tid er som de kalorier, man sparer ved at tage trappen: rart at tænke på, men sjældent synligt i regnskabet.</p>
+        <p><b>Spørgsmålet:</b> Hvordan påvirker beslutningen kommunens budget i hvert enkelt budgetår?</p>
+        <p>En budgetkonsekvensanalyse stiller udgifter og gevinster op <b>år for år</b>, præcis som de kommer til at stå i budgettet. Det første år koster typisk penge (indkøb og implementering), og gevinsten kommer gradvist. Det er derfor vigtigt at vise årene enkeltvis og ikke kun en samlet sum.</p>
+        <div class="tip" style="background:var(--bg)"><p><b>To ting flytter resultatet mest:</b> hvor hurtigt gevinsten <i>indfases</i>, og hvor stor en del af den sparede tid, der faktisk bliver til <i>kroner</i> (realiseringsgraden). Sparet tid er ikke sparede penge, før nogen fjerner timerne fra budgettet.</p></div>
+      </div>
+      <div>
+        <p style="font-weight:700;margin:0">Indfasning af gevinsten</p>
+        <div class="seg" role="group" aria-label="Indfasning"><button data-ind="0" aria-pressed="true">Hurtig</button><button data-ind="1" aria-pressed="false">Langsom</button></div>
+        <p style="font-weight:700;margin:0">Hvor meget af den sparede tid bliver til kroner?</p>
+        <div class="seg" role="group" aria-label="Realiseringsgrad"><button data-re="0.3" aria-pressed="false">30 %</button><button data-re="0.6" aria-pressed="true">60 %</button><button data-re="1" aria-pressed="false">100 %</button></div>
+        <div class="scroll"><table class="yt" id="bkT"></table></div>
+        <div class="bars" id="bkB"></div>
+        <p class="small mute">1.000 kr. Positive tal er en besparelse for kommunen, negative tal er en merudgift.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>.torn{display:grid;gap:6px;margin:12px 0}.torn div{display:grid;grid-template-columns:9em minmax(0,1fr);gap:10px;align-items:center;font-size:15px}.torn svg{width:100%;height:30px;display:block}</style>
+<section id="foelsomhed">
+  <div class="w two">
+    <div>
+      <h2>3. Følsomhed og scenarier: hvor sikker er konklusionen?</h2>
+      <p class="joke">Den forudsætning, man er mest sikker på, er sjældent den, der betyder mest.</p>
+      <p><b>Spørgsmålet:</b> Hvad sker der med resultatet, hvis forudsætningerne er forkerte?</p>
+      <p>Alle beregninger bygger på gæt. En <b>følsomhedsanalyse</b> ændrer én forudsætning ad gangen, fx 25 % op og ned, og viser, hvor meget resultatet flytter sig. Diagrammet kaldes et <b>tornadodiagram</b>: Den forudsætning, der betyder mest, står øverst.</p>
+      <p>En <b>scenarieanalyse</b> ændrer flere forudsætninger på én gang og giver et pessimistisk, et forventet og et optimistisk bud.</p>
+      <div class="tip"><p><b>Brug det</b> til at vise direktionen et spænd i stedet for ét tal. Og til at finde ud af, hvilke forudsætninger man bør bruge tid på at undersøge nærmere: dem øverst i tornadoen.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Scenarie"><button data-sc="p" aria-pressed="false">Pessimistisk</button><button data-sc="f" aria-pressed="true">Forventet</button><button data-sc="o" aria-pressed="false">Optimistisk</button></div>
+      <div class="kpis" id="scK"></div>
+      <h3>Hvad betyder hver forudsætning for tilbagebetalingstiden?</h3>
+      <div class="torn" id="torn"></div>
+      <p class="small mute">Hver forudsætning ændres 25 % op og ned, mens de andre holdes fast på scenariets værdier. Den lodrette streg er scenariets tilbagebetalingstid. Mørk: forudsætningen stiger 25 %. Lys: den falder 25 %.</p>
+    </div>
+  </div>
+</section>
+
+<section id="businesscase" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>4. Business case: kan det betale sig for kommunen?</h2>
+      <p class="joke">Ingen business case har nogensinde vist, at det ikke kunne betale sig, hvis den var skrevet af dem, der ønskede pengene.</p>
+      <p><b>Spørgsmålet:</b> Får kommunen mere igen, end den lægger ud, og hvornår?</p>
+      <p>En business case samler det hele: investering, løbende udgifter, gevinster og risici. Den besvarer typisk tre spørgsmål: <b>Hvad koster det at komme i gang? Hvad er den årlige nettogevinst? Hvornår har investeringen tjent sig hjem?</b></p>
+      <p>En god business case beskriver også de gevinster, der ikke kan gøres op i kroner, fx færre medicinfejl og mere selvstændighed for borgeren, og hvem der har ansvaret for at hente gevinsten hjem.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Den vigtigste knap:</b> "Kun kontante gevinster" mod "alle tidsgevinster". Mange business cases ser flotte ud, fordi al sparet tid regnes som sparede kroner. Spørg altid: Hvor mange af de sparede timer bliver faktisk taget ud af budgettet?</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Gevinsttype"><button id="bcK" aria-pressed="true">Kun kontante gevinster (60 %)</button><button id="bcA" aria-pressed="false">Alle tidsgevinster (100 %)</button></div>
+      <label class="sl" for="bcN">Antal borgere med dispenser <span id="bcNv"></span></label><input type="range" id="bcN" min="10" max="150" step="5" value="60">
+      <label class="sl" for="bcM">Sparet hjemmeplejetid pr. borger pr. dag <span id="bcMv"></span></label><input type="range" id="bcM" min="0" max="30" step="1" value="15">
+      <div class="kpis" id="bcKp"></div>
+    </div>
+  </div>
+</section>
+
+<section id="benchmark">
+  <div class="w two">
+    <div>
+      <h2>5. Benchmarking korrigeret for udgiftsbehov: bruger vi mere end forventet?</h2>
+      <p class="joke">At sammenligne Hvidovre med Gentofte uden at korrigere er som at sammenligne en varevogn med en cykel og konkludere, at varevognen bruger meget benzin.</p>
+      <p><b>Spørgsmålet:</b> Bruger Hvidovre mange eller få penge, når man tager højde for, hvor store behov kommunen har?</p>
+      <p>Sammenligner man bare udgifter pr. indbygger, ligner kommuner med mange ældre og mange socialt udsatte borgere dyre kommuner. Men de <i>skal</i> bruge flere penge. Udligningssystemets <b>udgiftsbehov</b> er et bud på, hvad hver kommune bør bruge.</p>
+      <p>Metoden er en regression (fra Del 1): Linjen viser, hvad en kommune typisk bruger ved et givet udgiftsbehov. Afstanden fra linjen er det <b>korrigerede</b> merforbrug eller mindreforbrug.</p>
+      <div class="tip"><p><b>Se, hvordan resultatet afhænger af datagrundlaget:</b> Med alle 98 kommuner ligger Hvidovre nr. 14 i korrigeret forbrug. Uden de 4 økommuner, som har helt særlige vilkår, bliver linjen bedre (r stiger fra 0,78 til 0,90), og Hvidovre rykker op som nr. 7. Analysen tyder på, at Hvidovre bruger mere end forventet. Men det bør undersøges nærmere, hvilke områder forskellen ligger på, før man drager konklusioner.</p></div>
+    </div>
+    <div>
+      <div class="seg fset2" role="group" aria-label="Vælg datagrundlag"><button data-g="all" aria-pressed="true">Alle 98</button><button data-g="oe" aria-pressed="false">Uden økommunerne</button><button data-g="rich" aria-pressed="false">Uden de 5 rigeste</button></div>
+      <svg id="bm" class="chart" role="img" aria-label="Punktdiagram: udgiftsbehov og nettodriftsudgifter pr. indbygger"></svg>
+      <p class="pick" id="bmP">Tryk på en prik for at se kommunen.</p>
+      <div class="kpis" id="bmK"></div>
+      <p class="small mute">Nettodriftsudgifter pr. indbygger, hovedkonto 0–6 inkl. statsrefusion, regnskab 2025 (Danmarks Statistik, REGK11). Udgiftsbehov pr. indbygger 2027 (foreløbige tal fra ministeriets tilskudsberegning). Årene er ikke de samme, så resultatet er et groft billede.</p>
+    </div>
+  </div>
+</section>
+
+<section id="enhed" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>6. Enheds- og marginalomkostninger: hvad koster én mere?</h2>
+      <p class="joke">Det første barn ekstra koster 10.000 kr. Det næste kræver en ny stue. Det er ikke barnets skyld.</p>
+      <p><b>Spørgsmålet:</b> Hvad koster det gennemsnitligt pr. plads, og hvad koster det at tage ét barn mere ind?</p>
+      <p><b>Enhedsomkostningen</b> er den samlede udgift delt med antal brugere. <b>Marginalomkostningen</b> er det, det koster at tage én bruger mere ind. De to er sjældent ens. Faste udgifter som ledelse og bygning ændrer sig ikke med ét barn mere. Men når en stue er fuld, kræver det næste barn en helt ny stue.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Hvorfor det er vigtigt:</b> Demografiregulering med gennemsnitspriser kan give for få penge, når der skal åbnes nye stuer, og for meget, når der blot fyldes op på eksisterende. Og en besparelse ved at fjerne ét barn er langt mindre end gennemsnitsprisen.</p></div>
+    </div>
+    <div>
+      <label class="sl" for="enN">Antal børn i institutionen <span id="enNv"></span></label><input type="range" id="enN" min="22" max="132" step="1" value="66">
+      <div class="seg" role="group" aria-label="Hurtigvalg"><button data-en="66">66: tre fulde stuer</button><button data-en="67">67: ét barn mere</button></div>
+      <div class="kpis" id="enK"></div>
+      <svg id="enC" class="chart" role="img" aria-label="Gennemsnitsomkostning pr. barn ved forskelligt antal børn"></svg>
+      <p class="small mute">Opdigtet eksempel: faste udgifter 1,5 mio. kr., 1,6 mio. kr. pr. stue med plads til 22 børn og 10.000 kr. pr. barn til materialer og mad.</p>
+    </div>
+  </div>
+</section>
+
+<section id="breakeven">
+  <div class="w two">
+    <div>
+      <h2>7. Break-even: hvor stor skal effekten mindst være?</h2>
+      <p class="joke">Break-even er det punkt, hvor alle i lokalet holder op med at kigge mistænksomt på dig.</p>
+      <p><b>Spørgsmålet:</b> Hvor god skal indsatsen være, før den kan betale sig?</p>
+      <p>Ofte ved man ikke, hvor stor effekten bliver. Så kan man vende spørgsmålet om: I stedet for at gætte på effekten regner man ud, hvor stor den <i>mindst</i> skal være. Det kaldes <b>break-even</b> eller nulpunktet.</p>
+      <p>I eksemplet: Hvor mange minutter pr. borger pr. dag skal dispenseren mindst spare, før den har betalt sig selv inden for sin levetid?</p>
+      <div class="tip"><p><b>Brug den</b>, når effekten er usikker. Det er meget lettere for en direktion at vurdere "det kræver mindst 5 minutter om dagen" end at tage stilling til et præcist effektskøn. Sammenlign break-even med erfaringer fra andre kommuner.</p></div>
+    </div>
+    <div>
+      <p style="font-weight:700;margin:0">Dispenserens levetid</p>
+      <div class="seg" role="group" aria-label="Levetid"><button data-lt="3" aria-pressed="false">3 år</button><button data-lt="5" aria-pressed="true">5 år</button></div>
+      <label class="sl" for="beR">Andel af sparet tid, der bliver til kroner <span id="beRv"></span></label><input type="range" id="beR" min="20" max="100" step="5" value="60">
+      <div class="kpis" id="beK"></div>
+      <div class="bars" id="beB"></div>
+    </div>
+  </div>
+</section>
+
+<section id="effekt" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>8. Effektmåling med sammenligningsgruppe: virkede det?</h2>
+      <p class="joke">Før og efter er gode til vægttab-reklamer. Til effektmåling er de mindre gode.</p>
+      <p><b>Spørgsmålet:</b> Skyldes forbedringen indsatsen, eller ville den være sket alligevel?</p>
+      <p>Opdigtet eksempel: Tre plejecentre får en indsats mod sygefravær. Bagefter er fraværet faldet fra 8,1 % til 6,7 %. Men fraværet faldt også på de plejecentre, der <i>ikke</i> fik indsatsen, fx fordi en influenzasæson var overstået.</p>
+      <p><b>Difference-in-differences</b> trækker sammenligningsgruppens fald fra. Kun den <i>ekstra</i> forbedring tilskrives indsatsen.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Hvorfor det er vigtigt:</b> En simpel før- og eftermåling overvurderer tit effekten. Uden en sammenligningsgruppe kan man ikke vide, om gevinsterne i en business case faktisk blev hentet hjem.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Metode"><button id="efF" aria-pressed="true">Kun før og efter</button><button id="efD" aria-pressed="false">Med sammenligningsgruppe</button></div>
+      <svg id="efC" class="chart" role="img" aria-label="Sygefravær før og efter indsats"></svg>
+      <div class="kpis" id="efK"></div>
+    </div>
+  </div>
+</section>
+
+<section id="nutid">
+  <div class="w two">
+    <div>
+      <h2>9. Nutidsværdi: en krone i dag er mere værd end en krone om fem år</h2>
+      <p class="joke">En krone i dag er mere værd end en krone om fem år. Det ved alle, der har ventet på en refusion fra staten.</p>
+      <p><b>Spørgsmålet:</b> Hvilket alternativ er billigst, når pengene falder på forskellige tidspunkter?</p>
+      <p>Opdigtet eksempel: Kommunen skal bruge 10 elbiler. Den kan <b>købe</b> dem (2,8 mio. kr. nu og et salg for 0,8 mio. kr. efter 5 år) eller <b>lease</b> dem (450.000 kr. om året i 5 år).</p>
+      <p>Penge senere er mindre værd end penge nu, fordi pengene i mellemtiden kunne være brugt eller have givet renter. <b>Diskontering</b> omregner alle fremtidige beløb til, hvad de er værd i dag. Resultatet hedder <b>nutidsværdien</b>.</p>
+      <div class="tip"><p><b>Træk i renten:</b> Ved lav rente er køb billigst. Ved højere rente bliver leasing billigst, fordi betalingerne ligger senere. Valget af rente kan altså afgøre beslutningen.</p></div>
+    </div>
+    <div>
+      <label class="sl" for="nvR">Diskonteringsrente <span id="nvRv"></span></label><input type="range" id="nvR" min="0" max="8" step=".5" value="2">
+      <div class="seg" role="group" aria-label="Restværdi"><button id="nvRest1" aria-pressed="true">Bilerne sælges for 0,8 mio.</button><button id="nvRest0" aria-pressed="false">Bilerne er intet værd</button></div>
+      <div class="scroll"><table class="yt" id="nvT"></table></div>
+      <div class="kpis" id="nvK"></div>
+    </div>
+  </div>
+</section>
+
+<section id="mcda" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>10. Multikriterieanalyse: når flere hensyn skal vejes</h2>
+      <p class="joke">Kan man ikke lide resultatet, kan man altid justere vægtene. Det er netop derfor, de skal stå synligt.</p>
+      <p><b>Spørgsmålet:</b> Hvordan vælger man mellem projekter, når ikke alt kan gøres op i kroner?</p>
+      <p>Hvert projekt får point fra 1 til 5 på en række kriterier. Bagefter bestemmer man, hvor meget hvert kriterium skal vægte. Den samlede score er et vægtet gennemsnit.</p>
+      <p>Opdigtet eksempel med tre anlægsprojekter. Prøv de færdige vægtninger, eller træk selv i skyderne.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Styrken</b> er, at vægtene bliver synlige og kan diskuteres politisk. <b>Svagheden</b> er, at pointene er skøn. Vis derfor altid, hvor følsom rækkefølgen er over for vægtene.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Færdige vægtninger"><button data-w="lige">Lige vægte</button><button data-w="oko">Økonomien først</button><button data-w="borger">Borgerne først</button></div>
+      <div id="mcS"></div>
+      <h3 style="margin-top:16px">Samlet score</h3>
+      <div class="bars" id="mcB"></div>
+    </div>
+  </div>
+</section>
+</main>
+
+
+<main id="styring" data-main hidden>
+<header class="w">
+  <div class="two">
+    <div>
+      <p class="mute small">Del 3 af 4 · Holder budgettet? · Henrik Astrup</p>
+      <h1>Styringens værktøjskasse</h1>
+      <p class="lede">Et budget er en plan for, hvordan pengene ville opføre sig, hvis de gjorde, som de fik besked på. Del 3 handler om at følge med i løbet af året, opdage afvigelser tidligt og forklare dem, så direktionen kan handle i tide.</p>
+      <svg class="illu" viewBox="0 0 420 150" role="img" aria-label="Tegning af et speedometer, hvor nålen står i det gule felt">
+        <path d="M60 130 A150 150 0 0 1 360 130" fill="none" stroke="var(--con)" stroke-width="26"/>
+        <path d="M60 130 A150 150 0 0 1 160 22" fill="none" stroke="var(--ink)" stroke-width="26"/>
+        <path d="M160 22 A150 150 0 0 1 285 30" fill="none" stroke="var(--acc)" stroke-width="26"/>
+        <path d="M285 30 A150 150 0 0 1 360 130" fill="none" stroke="var(--neg)" stroke-width="26"/>
+        <line x1="210" y1="130" x2="262" y2="38" stroke="var(--ink)" stroke-width="6" stroke-linecap="round"/><circle cx="210" cy="130" r="12" fill="var(--ink)"/>
+        <text x="60" y="148" font-size="13" fill="var(--mute)" text-anchor="middle">Plan</text><text x="360" y="148" font-size="13" fill="var(--mute)" text-anchor="middle">Panik</text>
+      </svg>
+      <p class="joke">Ingen budgetter kom til skade under fremstillingen af denne side. Et par stykker blev dog overskredet.</p>
+    </div>
+    <div class="guide" id="guide3"></div>
+  </div>
+</header>
+
+<section id="afvigelse">
+  <div class="w two">
+    <div>
+      <h2>1. Afvigelsesanalyse: hvorfor rammer vi ved siden af?</h2>
+      <p><b>Spørgsmålet:</b> Hvor stor er forskellen mellem budget og forbrug, og hvad skyldes den?</p>
+      <p>En afvigelse på 2 mio. kr. siger ikke ret meget. Direktionen vil vide <i>hvorfor</i>. Ligesom i mængde-pris-modellen (Del 2) deles afvigelsen op:</p>
+      <p><b>Mængdeafvigelse:</b> Vi leverede flere eller færre timer end planlagt.<br><b>Prisafvigelse:</b> Hver time kostede mere eller mindre end planlagt.<br><b>Tidsforskydning:</b> Pengene er brugt i et andet år end planlagt, fx en faktura, der kommer sent. Det er ikke et reelt merforbrug.</p>
+      <div class="tip"><p><b>Brug den</b> i hver budgetopfølgning. Mængdeafvigelser kalder på en snak om visitation og aktivitet. Prisafvigelser kalder på en snak om løn, vikarer og indkøb. Tidsforskydninger kalder på en kop kaffe og ro i maven.</p></div>
+      <p class="small mute">Opdigtet eksempel: hjemmepleje med et budget på 52.000 timer à 450 kr.</p>
+    </div>
+    <div>
+      <label class="sl" for="avT">Leverede timer <span id="avTv"></span></label><input type="range" id="avT" min="46000" max="58000" step="500" value="54500">
+      <label class="sl" for="avP">Faktisk pris pr. time <span id="avPv"></span></label><input type="range" id="avP" min="420" max="500" step="5" value="465">
+      <div class="seg" role="group" aria-label="Tidsforskydning"><button id="avNo" aria-pressed="true">Alle regninger er betalt</button><button id="avLate" aria-pressed="false">December-fakturaen er ikke kommet</button></div>
+      <div class="kpis" id="avK"></div>
+      <div class="bars" id="avB"></div>
+      <p class="small mute">Mio. kr. Rød = merforbrug, sort = mindreforbrug i forhold til budgettet.</p>
+    </div>
+  </div>
+</section>
+
+<section id="forbrug" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>2. Forbrugsprognose: hvor ender året?</h2>
+      <p><b>Spørgsmålet:</b> Hvad bliver årets forbrug, når vi kun kender forbruget indtil nu?</p>
+      <p>Den naive metode tager forbruget indtil nu og forlænger det lige ud: Er 40 % brugt efter 5 måneder, ender vi på 96 %. Men forbruget er ikke jævnt fordelt over året. Der er licenser og forudbetalinger i januar, feriepenge i maj, færre vikarer i juli og en december, hvor alle pludselig husker deres indkøbsliste.</p>
+      <p>En <b>sæsonkorrigeret prognose</b> sammenligner i stedet med, hvor meget man <i>plejer</i> at have brugt på samme tidspunkt.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Prøv at trække måneden frem:</b> Tidligt på året giver den naive metode et helt forkert billede, fordi de dyre måneder ikke er kommet endnu. Det er sådan, man ender med at bremse forbruget i foråret og så lander med et stort mindreforbrug.</p></div>
+      <p class="small mute">Opdigtet eksempel: budget 120 mio. kr. Det faktiske forbrug ligger 3 % over det sædvanlige mønster.</p>
+    </div>
+    <div>
+      <label class="sl" for="fpM">Vi er nået til udgangen af <span id="fpMv"></span></label><input type="range" id="fpM" min="1" max="11" step="1" value="5">
+      <svg id="fpC" class="chart" role="img" aria-label="Forbrug pr. måned og prognoser"></svg>
+      <div class="kpis" id="fpK"></div>
+    </div>
+  </div>
+</section>
+
+<section id="bro">
+  <div class="w two">
+    <div>
+      <h2>3. Budgetbro: fra sidste år til i år, uden at falde i vandet</h2>
+      <p><b>Spørgsmålet:</b> Hvordan kommer vi fra ét tal til et andet, trin for trin?</p>
+      <p>En budgetbro (også kaldet et vandfaldsdiagram) starter med sidste års tal og lægger hver ændring til eller trækker den fra, indtil man står ved det nye tal. Det er nok det mest effektive diagram i en direktionspræsentation.</p>
+      <p><b>Rigtige tal for Hvidovre:</b> Tilskud og udligning i alt, statsgaranti 2026 sammenlignet med ministeriets foreløbige beregning for 2027. Tilskuddene falder med over 200 mio. kr. Det ser dramatisk ud, indtil man ser forklaringen: Bloktilskuddet falder især, fordi kommunerne med sundhedsreformen ikke længere skal betale medfinansiering til regionerne. Udgiften forsvinder altså også.</p>
+      <div class="tip"><p><b>Lektien:</b> En bro uden forklaringer er bare et flot diagram. Det vigtigste er teksten ved hver søjle. Og man bør altid spørge, om en post er en engangspost, der forsvinder igen.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Vælg visning"><button id="brAll" aria-pressed="true">Alle poster</button><button id="brNo" aria-pressed="false">Uden statsgaranti-tilskuddet</button></div>
+      <div id="brW"></div>
+      <p class="small mute">Mio. kr. Kilde: Indenrigs- og Sundhedsministeriet, tilskud og udligning 2026 (statsgaranti) og 2027 (foreløbige tal). Positive tal er tilskud til Hvidovre.</p>
+    </div>
+  </div>
+</section>
+
+<section id="faste" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>4. Faste priser: er det blevet dyrere, eller er det bare inflation?</h2>
+      <p><b>Spørgsmålet:</b> Hvor meget af en udgiftsstigning er reel, og hvor meget er almindelig pris- og lønudvikling?</p>
+      <p>En krone i 2019 kunne købe mere end en krone i 2025. Derfor omregner man alle år til samme prisniveau med <b>PL-indekset</b> (pris- og lønudviklingen for kommunerne). Fra 2019 til 2025 steg priser og lønninger med 19,5 %.</p>
+      <p><b>Rigtige tal for Hvidovre, og en lille afsløring:</b> I Del 2 så det ud, som om hvert barn i dagtilbud var blevet 23 % dyrere. I faste priser er stigningen kun ca. 3 %. Og på ældreområdet er udgiften pr. 80+-årig faktisk <i>faldet</i> i faste priser. Hele stigningen der skyldes, at der er flere ældre.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Tommelfingerregel:</b> Sammenlign aldrig udgifter over flere år i løbende priser uden at sige det højt. Ellers ligner almindelig inflation et serviceløft, og det bliver budgetforhandlingerne ikke nemmere af.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Område"><button id="fpD" aria-pressed="true">Dagtilbud</button><button id="fpA" aria-pressed="false">Ældrepleje</button></div>
+      <div class="seg" role="group" aria-label="Priser"><button id="fpL" aria-pressed="true">Løbende priser</button><button id="fpF" aria-pressed="false">Faste 2025-priser</button><button id="fpP" aria-pressed="false">Faste priser pr. person</button></div>
+      <svg id="fsC" class="chart" role="img" aria-label="Udgifter 2019-2025"></svg>
+      <p class="pick" id="fsT"></p>
+      <p class="small mute">Nettodriftsudgifter (Danmarks Statistik, REGK31). PL-faktorer fra budgetvejledningen (opgjort juni 2026). Pr. person = pr. 0–5-årig eller pr. 80+-årig 1. januar.</p>
+    </div>
+  </div>
+</section>
+
+<style>.mx{display:grid;grid-template-columns:2.2em repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,92px) 2em;gap:3px;position:relative}.mx .c{position:relative}.mx .lab{font-size:13px;color:var(--mute);display:flex;align-items:center;justify-content:center;text-align:center}
+.mx .dot{position:absolute;transform:translate(-50%,-50%);background:var(--ink);color:var(--bg);font-size:12px;font-weight:700;padding:3px 7px;border-radius:12px;white-space:nowrap;transition:left .5s,top .5s}</style>
+<section id="risiko">
+  <div class="w two">
+    <div>
+      <h2>5. Risikovurdering: hvor kan det gå galt?</h2>
+      <p><b>Spørgsmålet:</b> Hvilke områder kan vælte budgettet, og hvor skal vi holde øje?</p>
+      <p>Hvert område placeres efter to ting: <b>Hvor sandsynligt</b> er det, at der kommer et merforbrug, og <b>hvor stort</b> bliver det i givet fald? Øverst til højre ligger de områder, der kræver handling nu. Nederst til venstre ligger dem, man kan holde et roligt øje med.</p>
+      <p>Tryk på "Efter tiltag" og se, hvordan konkrete handlinger som visitationsgennemgang, styregruppe og reserve flytter områderne.</p>
+      <div class="tip"><p><b>Pas på:</b> Den største risiko er ofte den, der ikke står i risikomatricen. Gennemgå derfor matricen med fagområderne, ikke kun i økonomiafdelingen.</p></div>
+      <p class="small mute">Opdigtet eksempel. Placeringerne er ikke en vurdering af Hvidovre.</p>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Situation"><button id="rkF" aria-pressed="true">Før tiltag</button><button id="rkE" aria-pressed="false">Efter tiltag</button></div>
+      <p class="small mute" style="margin:0 0 6px">Lodret: hvor stor konsekvensen er. Vandret: hvor sandsynligt det er.</p>
+      <div class="mx" id="mx"></div>
+    </div>
+  </div>
+</section>
+
+<section id="kpi" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>6. KPI'er og styringsmål: hvornår skal det lyse rødt?</h2>
+      <p><b>Spørgsmålet:</b> Hvilke få nøgletal skal direktionen følge, og hvornår skal de reagere?</p>
+      <p>Et godt styringsmål har en klar <b>grænse</b>: Hvor stor må afvigelsen være, før nogen skal handle? Sættes grænsen for lavt, lyser alt rødt, og så reagerer ingen. Sættes den for højt, opdager man problemerne for sent.</p>
+      <p>Træk i grænsen og se, hvordan tavlen skifter.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Tommelfingerregler:</b> Højst 6–8 KPI'er på direktionsniveau. Hver KPI skal have en ejer og en aftalt handling ved rødt. Og hvis alt lyser rødt, er det ikke et dashboard. Det er en juletræsbelysning.</p></div>
+      <p class="small mute">Opdigtede tal: forventet afvigelse fra budget i procent.</p>
+    </div>
+    <div>
+      <label class="sl" for="kpG">Rød grænse: afvigelse på mere end <span id="kpGv"></span></label><input type="range" id="kpG" min="0.5" max="6" step="0.5" value="2">
+      <div class="seg" role="group" aria-label="Gul zone"><button id="kpY1" aria-pressed="true">Med gul zone</button><button id="kpY0" aria-pressed="false">Kun rød og grøn</button></div>
+      <div id="kpB" class="kpib"></div>
+      <p class="pick" id="kpT"></p>
+    </div>
+  </div>
+</section>
+<style>.kpib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kpib div{padding:12px;border:2px solid var(--ink);font-size:15px;line-height:1.3;background:var(--bg)}.kpib b{display:block;font-size:22px}.kpib .r{background:var(--neg);color:var(--onneg);border-color:var(--neg)}.kpib .y{background:var(--warn);color:var(--onacc);border-color:var(--warn)}.kpib small{display:block;font-size:13px;opacity:.85}</style>
+</main>
+
+
+<main id="prognose" data-main hidden>
+<header class="w">
+  <div class="two">
+    <div>
+      <p class="mute small">Del 4 af 4 · Hvad kan vi regne med? · Henrik Astrup</p>
+      <h1>Prognosens værktøjskasse</h1>
+      <p class="lede">Velkommen til det eneste sted i verden, hvor én krone ikke er én krone. Del 4 handler om prognoser: kommunens indtægter efter tilskud og udligning, befolkningen og kassebeholdningen i de kommende år.</p>
+      <svg class="illu" viewBox="0 0 420 150" role="img" aria-label="Tegning af en krystalkugle med en lille graf indeni">
+        <rect x="150" y="122" width="120" height="20" fill="var(--ink)"/><path d="M165 122 L180 104 L240 104 L255 122 Z" fill="var(--ink)"/>
+        <circle cx="210" cy="58" r="56" fill="var(--acc)" stroke="var(--ink)" stroke-width="5"/>
+        <polyline points="172,78 188,70 200,74 214,56 228,60 246,38" fill="none" stroke="var(--ink)" stroke-width="4" stroke-linejoin="round"/>
+        <polyline points="246,38 252,30" fill="none" stroke="var(--ink)" stroke-width="4" stroke-dasharray="3 4"/>
+        <circle cx="190" cy="36" r="9" fill="var(--onneg)" opacity=".6"/>
+        <text x="300" y="40" font-size="14" fill="var(--mute)">± 3.000</text><text x="300" y="58" font-size="14" fill="var(--mute)">indbyggere</text>
+      </svg>
+      <p class="joke">Det er svært at spå, især om fremtiden. (Dansk talemåde, ofte tilskrevet Storm P.)</p>
+    </div>
+    <div class="guide" id="guide4"></div>
+  </div>
+</header>
+
+<section id="marginal">
+  <div class="w two">
+    <div>
+      <h2>1. Marginaleffekter: hvad er én krone mere i skattegrundlag værd?</h2>
+      <p><b>Spørgsmålet:</b> Hvis borgernes indkomster stiger med én krone, hvor meget får kommunen så reelt ud af det?</p>
+      <p>Hvidovre opkræver 25,4 øre i skat af hver ekstra krone. Men beskatningsgrundlagsudligningen udligner 75 % af forskellen til landsgennemsnittet, ganget med den gennemsnitlige skatteprocent (25,05 % i 2027). Det betyder, at ca. 18,8 øre forsvinder i udligning.</p>
+      <p>Tilbage bliver ca. <mark>6,6 øre</mark>. Kommunen beholder altså kun omkring en fjerdedel af den ekstra skat.</p>
+      <div class="tip"><p><b>Hvorfor det er vigtigt:</b> Mange forventer, at flere velhavende borgere giver en stor gevinst til kommunekassen. Gevinsten er reel, men meget mindre, end man tror. Det omvendte gælder også: Et fald i skattegrundlaget koster kun en fjerdedel af det, det ser ud til.</p></div>
+      <p class="small mute">Forenklet: Kun landsudligningens grundsats på 75 % (§ 2, stk. 2). Hvidovre ligger tæt på landsgennemsnittet og rammes ikke af tillæggene ved under 90 % eller over 125 %. Gennemsnitlig skatteprocent udledt af ministeriets beregning for 2027.</p>
+    </div>
+    <div>
+      <label class="sl" for="mgB">Stigning i skattegrundlaget <span id="mgBv"></span></label><input type="range" id="mgB" min="10" max="500" step="10" value="100">
+      <div class="seg" role="group" aria-label="Skatteprocent"><button data-sk="25.4" aria-pressed="true">Hvidovres skat: 25,4 %</button><button data-sk="26.4" aria-pressed="false">Skat hævet 1 point</button></div>
+      <svg id="mgC" class="chart" role="img" aria-label="Fordeling af den ekstra skat mellem kommune og udligning"></svg>
+      <div class="kpis" id="mgK"></div>
+    </div>
+  </div>
+</section>
+
+<section id="tilflytter" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>2. Tilflytterøkonomi: hvad er en ny borger værd?</h2>
+      <p><b>Spørgsmålet:</b> Giver det overskud eller underskud for kommunen, når en bestemt type borger flytter til?</p>
+      <p>En ny borger påvirker kommunens økonomi på fem måder: <b>skat</b>, <b>udligning af skattegrundlag</b>, <b>udligning af udgiftsbehov</b>, <b>bloktilskud</b> og de <b>udgifter</b>, borgeren giver anledning til.</p>
+      <p>Den overraskende pointe: Udligningen trækker resultatet mod nul for alle typer. En børnefamilie med lave indkomster er langt fra så dyr, som man tror, og en velhavende single er langt fra så god en forretning. Tryk på "Uden udligning" og se forskellen.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Forenkling:</b> Borgerens udgifter er sat lig med udgiftsbehovet for aldersgruppen (ministeriets enhedsbeløb for 2027, udledt af tilskudsberegningen). Nye borgere uden særlige sociale forhold påvirker ikke det socioøkonomiske udgiftsbehov. Indkomster er opdigtede, og der er set bort fra grundskyld og selskabsskat.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Borgertype" id="tfTypes"></div>
+      <label class="sl" for="tfI">Indkomst i forhold til standard <span id="tfIv"></span></label><input type="range" id="tfI" min="50" max="200" step="10" value="100">
+      <div class="seg" role="group" aria-label="Udligning"><button id="tfU1" aria-pressed="true">Med udligning</button><button id="tfU0" aria-pressed="false">Uden udligning (drømmescenariet)</button></div>
+      <p class="pick" id="tfD"></p>
+      <div class="bars" id="tfB"></div>
+      <p class="small mute">Kr. pr. år for hele husstanden.</p>
+    </div>
+  </div>
+</section>
+
+<section id="usikkerhed">
+  <div class="w two">
+    <div>
+      <h2>3. Beslutning under usikkerhed: selvbudgettering eller statsgaranti?</h2>
+      <p><b>Spørgsmålet:</b> Hvad er det rigtige valg, når man ikke kender udfaldet på forhånd?</p>
+      <p>Hvert år vælger kommunen mellem at tage imod statens garanti for skatteindtægterne eller at <b>selvbudgettere</b> på sit eget skøn. Rammer skønnet rigtigt, er der en gevinst. Rammer det forkert, kommer regningen tre år senere ved efterreguleringen.</p>
+      <p>Redskabet hedder <b>forventet værdi</b>: Hvert udfald ganges med sin sandsynlighed, og det hele lægges sammen. Men gennemsnittet er ikke alt. Man skal også kunne tåle det værste udfald.</p>
+      <div class="tip"><p><b>To spørgsmål til direktionen:</b> Er den forventede gevinst positiv? Og kan kassen bære det værste udfald, uden at det koster service? Er svaret nej til det sidste, kan statsgarantien være det rigtige valg, selv når selvbudgettering i gennemsnit giver mest.</p></div>
+      <p class="small mute">Opdigtede beløb. I virkeligheden afhænger gevinst og tab af både Hvidovres og landets udvikling i skattegrundlaget.</p>
+    </div>
+    <div>
+      <label class="sl" for="ubP">Sandsynlighed for, at grundlaget bliver højere end garantien <span id="ubPv"></span></label><input type="range" id="ubP" min="0" max="100" step="5" value="55">
+      <label class="sl" for="ubG">Gevinst, hvis vi rammer rigtigt <span id="ubGv"></span></label><input type="range" id="ubG" min="5" max="60" step="5" value="25">
+      <label class="sl" for="ubT">Tab, hvis vi rammer forkert <span id="ubTv"></span></label><input type="range" id="ubT" min="5" max="60" step="5" value="30">
+      <div class="seg" role="group" aria-label="Kassens robusthed"><button data-rb="20" aria-pressed="false">Kassen kan tåle 20 mio.</button><button data-rb="50" aria-pressed="true">Kassen kan tåle 50 mio.</button></div>
+      <div class="kpis" id="ubK"></div>
+      <p class="pick" id="ubV"></p>
+    </div>
+  </div>
+</section>
+
+<section id="kohorte" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>4. Befolkningsprognose: sådan virker en kohortemodel</h2>
+      <p><b>Spørgsmålet:</b> Hvor mange 0–5-årige får vi de næste år?</p>
+      <p>En befolkningsprognose er i bund og grund simpel: Alle bliver ét år ældre hvert år. Årets 2-årige er næste års 3-årige, plus dem der flytter til og minus dem der flytter fra. Derudover kommer der nye 0-årige til.</p>
+      <p><b>Rigtige tal for Hvidovre:</b> I gennemsnit for 2019–2026 voksede hver årgang af småbørn med 1–3 % om året, fordi der flytter flere børnefamilier til end fra. Til gengæld er antallet af nyfødte faldet fra 641 i 2019 til omkring 510.</p>
+      <div class="tip" style="background:var(--bg)"><p><b>Prøv selv:</b> Antallet af fødsler betyder mest for de næste par år. Flytningerne betyder mest på lidt længere sigt. Sammenlign med Danmarks Statistiks egen prognose, som bygger på de samme principper, men med langt flere detaljer. Kommunens egen prognose indregner også nye boliger.</p></div>
+    </div>
+    <div>
+      <label class="sl" for="koB">Fødte pr. år <span id="koBv"></span></label><input type="range" id="koB" min="400" max="700" step="10" value="530">
+      <div class="seg" role="group" aria-label="Flytninger"><button data-ko="1" aria-pressed="true">Flytninger som 2019–2026</button><button data-ko="0" aria-pressed="false">Ingen nettotilflytning</button><button data-ko="2" aria-pressed="false">Dobbelt tilflytning</button></div>
+      <div class="scroll"><table class="yt" id="koT"></table></div>
+      <p class="small mute">Antal 0–5-årige 1. januar. Startpunkt: Hvidovres faktiske årgange 1. januar 2026 (Danmarks Statistik, FOLK1A). Danmarks Statistiks prognose: FRKM126.</p>
+    </div>
+  </div>
+</section>
+
+<section id="traef">
+  <div class="w two">
+    <div>
+      <h2>5. Prognosers træfsikkerhed: hvor godt ramte vi sidst?</h2>
+      <p><b>Spørgsmålet:</b> Hvor meget kan man stole på en prognose?</p>
+      <p>Den bedste måde at finde ud af det på er at kigge bagud: Hvad sagde de gamle prognoser, og hvad skete der faktisk? Diagrammet viser Danmarks Statistiks prognoser for Hvidovres folketal, lavet hvert år fra 2016 til 2026, sammen med det faktiske folketal.</p>
+      <p><b>Resultatet:</b> Prognoserne fra 2016–2018 forventede, at Hvidovre ville passere 55.000 indbyggere et sted mellem 2020 og 2023. Det skete ikke. Fejlen voksede til over 3.000 personer. Det kaldes et spaghettidiagram, og man forstår hvorfor.</p>
+      <div class="tip"><p><b>Brug det</b> til at vise et realistisk usikkerhedsspænd omkring den nye prognose. Hvis prognoserne historisk har ramt ved siden af med ca. 2 % efter 4 år, bør direktionen se det spænd, ikke kun ét tal.</p></div>
+    </div>
+    <div>
+      <div class="seg" role="group" aria-label="Vis prognoser"><button data-tr="all" aria-pressed="true">Alle prognoser</button><button data-tr="old" aria-pressed="false">Kun 2016–2019</button><button data-tr="new" aria-pressed="false">Kun 2022–2026</button></div>
+      <svg id="trC" class="chart" role="img" aria-label="Spaghettidiagram over prognoser for Hvidovres folketal"></svg>
+      <div class="bars" id="trB"></div>
+      <p class="small mute">Gennemsnitlig fejl i procent, afhængigt af hvor mange år frem prognosen kigger. Folketal 1. januar (FOLK1A) og prognoserne FRKM116–FRKM126.</p>
+    </div>
+  </div>
+</section>
+
+<style>.cash{width:100%;height:140px;display:block}</style>
+<section id="likviditet" style="background:var(--bg2)">
+  <div class="w two">
+    <div>
+      <h2>6. Likviditetsprognose: hvor meget er der reelt i kassen?</h2>
+      <p><b>Spørgsmålet:</b> Kan kommunen holde sig inden for kassekreditreglen de kommende år, og hvor stort er råderummet?</p>
+      <p>Kassekreditreglen siger, at kommunens <b>gennemsnitlige</b> kassebeholdning over de seneste 365 dage ikke må være negativ. Kassen svinger meget i løbet af en måned, fordi løn, skatteindtægter og tilskud kommer på bestemte dage. Derfor er gennemsnittet langt mere retvisende end saldoen på en tilfældig dag.</p>
+      <svg class="cash" id="cashDay" role="img" aria-label="Kassebeholdningen i løbet af et år svinger op og ned omkring et gennemsnit"></svg>
+      <div class="tip" style="background:var(--bg)"><p><b>Husk:</b> Et overskud på driften er ikke det samme som flere penge i kassen. Anlæg, lån, afdrag og efterreguleringer trækker også. En likviditetsprognose samler det hele år for år.</p></div>
+      <p class="small mute">Opdigtet eksempel. Målsætningen på 2.000 kr. pr. indbygger er et eksempel på en lokal politik, ikke et lovkrav.</p>
+    </div>
+    <div>
+      <label class="sl" for="lqD">Overskud på driften pr. år <span id="lqDv"></span></label><input type="range" id="lqD" min="0" max="300" step="10" value="190">
+      <label class="sl" for="lqA">Anlæg pr. år <span id="lqAv"></span></label><input type="range" id="lqA" min="50" max="300" step="10" value="150">
+      <div class="seg" role="group" aria-label="Ekstra"><button id="lqS0" aria-pressed="true">Intet ekstra</button><button id="lqS1" aria-pressed="false">Ny skole i 2028 (+150 mio.)</button><button id="lqS2" aria-pressed="false">Efterregulering i 2029 (−60 mio.)</button></div>
+      <div class="bars" id="lqB"></div>
+      <p class="pick" id="lqT"></p>
+      <p class="small mute">Mio. kr., gennemsnitlig likviditet efter kassekreditreglen. Start: 180 mio. kr. i 2026. Afdrag på lån 30 mio. kr. om året. Den farvede streg er målsætningen på ca. 110 mio. kr.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<style>footer{padding:40px 0 64px;border-top:1px solid var(--con);font-size:14px;color:var(--mute)}footer p{max-width:90ch}</style>
+<footer>
+  <div class="w">
+    <p><b style="color:var(--ink)">Kilder:</b> Indenrigs- og Sundhedsministeriet, beregning af udligning og generelle tilskud 2027 (foreløbige tal): beskatningsgrundlag, skatteprocent, udgiftsbehov og aldersfordeling for de 98 kommuner. Danmarks Statistik, FOLK1A (Hvidovres folketal 2008–2026) og BEV3A (fødte pr. måned 2016–2026). Regioner er tildelt efter kommunenummer. Danmarks Statistik, REGK31 (Hvidovres nettodriftsudgifter til dagtilbud, funktion 5.25.10–5.25.14, og ældrepleje, 5.30.26–5.30.28 og 5.32.32, 2019–2025), FOLK1A (0–5-årige og 80+-årige), FRKM126 (befolkningsfremskrivning 2026) og REGK11 (nettodriftsudgifter pr. indbygger 2025). Korrelationer, regression, t-test (Welch), klynger (k-means på standardiserede tal), mængde-pris-opdeling og benchmarking er beregnet af Claude ud fra disse tal. Del 3 og 4: Indenrigs- og Sundhedsministeriet, tilskud og udligning 2026 (statsgaranti) og 2027 (foreløbige tal, inkl. enhedsbeløb for aldersbestemt udgiftsbehov, udledt af Claude) samt PL-faktorer fra budgetvejledningen (juni 2026). Danmarks Statistik, FRKM116–FRKM126 (historiske befolkningsprognoser). Opdigtede eksempler: Del 2, værktøj 2–4 og 6–10. Del 3, værktøj 1, 2, 5 og 6. Del 4, værktøj 3 og 6 samt indkomsterne i værktøj 2.</p>
+    <p>Skrevet og udviklet af Henrik Astrup, december 2026 · astrup@hotmail.com</p>
+  </div>
+</footer>
+<script>
+const K=[["København","Ho",274447,23.39,25645,43796,7255,678386,3,101],["Frederiksberg","Ho",327185,24.5,18242,6571,2523,106567,1,147],["Ballerup","Ho",257825,25.5,31934,3699,1788,54908,0,151],["Brøndby","Ho",213531,24.3,40855,2919,960,42090,0,153],["Dragør","Ho",352421,24.8,15816,874,557,14382,1,155],["Gentofte","Ho",528231,24.14,16417,4220,2408,75050,2,157],["Gladsaxe","Ho",286263,23.6,27418,4789,1581,71645,3,159],["Glostrup","Ho",242862,24.6,30653,1798,659,26197,0,161],["Herlev","Ho",244189,23.7,31069,2202,850,32655,0,163],["Albertslund","Ho",221718,25.6,37604,1768,736,29511,0,165],["Hvidovre","Ho",255189,25.4,29824,3522,1335,54514,0,167],["Høje-Taastrup","Ho",230143,24.6,30430,4587,1214,61846,0,169],["Lyngby-Taarbæk","Ho",388581,24.38,18409,3346,1648,58804,2,173],["Rødovre","Ho",251178,25.7,31093,3066,1143,45955,0,175],["Ishøj","Ho",210187,25.0,41326,1698,428,24984,0,183],["Tårnby","Ho",267186,24.1,26722,2849,1001,44540,3,185],["Vallensbæk","Ho",251814,25.6,22298,1408,442,19023,3,187],["Furesø","Ho",346194,24.88,18920,3102,1513,43139,1,190],["Allerød","Ho",334151,25.3,13392,1845,904,26579,1,201],["Fredensborg","Ho",303104,25.3,23135,2706,1227,42710,1,210],["Helsingør","Ho",292124,25.82,25863,3651,2281,64583,3,217],["Hillerød","Ho",296026,25.6,19614,3565,1495,55633,1,219],["Hørsholm","Ho",431333,23.7,16194,1458,1254,25403,2,223],["Rudersdal","Ho",460671,23.47,15750,3729,2430,57865,2,230],["Egedal","Ho",285833,25.7,15903,3606,1188,46620,1,240],["Frederikssund","Ho",266260,25.6,23645,2628,1593,47821,3,250],["Greve","Sj",269506,24.59,23178,3831,1508,54771,3,253],["Køge","Sj",259096,25.26,26088,4178,1651,64470,3,259],["Halsnæs","Ho",255674,25.7,26702,1487,1026,31860,3,260],["Roskilde","Sj",294097,25.2,19691,5429,2589,93386,1,265],["Solrød","Sj",296050,24.99,16577,1791,639,25288,1,269],["Gribskov","Ho",298328,25.4,23157,2048,1446,41965,1,270],["Odsherred","Sj",264452,26.3,33072,1224,1265,31823,0,306],["Holbæk","Sj",247627,25.3,27678,4230,1931,75432,3,316],["Faxe","Sj",232844,25.8,27869,2021,1088,38313,3,320],["Kalundborg","Sj",259113,24.2,32091,2166,1488,47837,0,326],["Ringsted","Sj",245631,26.1,28005,2101,832,36211,3,329],["Slagelse","Sj",227920,26.1,33784,4381,2363,81244,0,330],["Stevns","Sj",252319,26.0,24797,1226,747,23889,3,336],["Sorø","Sj",244019,26.3,26907,1878,898,31025,3,340],["Lejre","Sj",267627,25.31,19203,2014,788,30108,1,350],["Lolland","Sj",228614,26.3,41944,1520,1514,38246,0,360],["Næstved","Sj",238965,25.0,28477,4614,2452,85407,3,370],["Guldborgsund","Sj",227805,25.8,34456,2797,2128,58943,0,376],["Vordingborg","Sj",238857,26.3,30930,1964,1560,44729,0,390],["Bornholms kommune","Ho",225955,26.2,27873,1775,1522,38477,3,400],["Middelfart","Sy",250871,25.8,22694,2482,1277,40835,3,410],["Assens","Sy",226095,26.1,28362,2102,1286,40281,3,420],["Faaborg-Midtfyn","Sy",221662,26.1,26328,2970,1853,52456,3,430],["Kerteminde","Sy",246357,26.1,26509,1374,947,24319,3,440],["Nyborg","Sy",230796,26.3,29699,1638,1134,32448,0,450],["Odense","Sy",223641,25.5,28279,13201,5115,215035,3,461],["Svendborg","Sy",226818,26.3,27359,3539,1951,60304,3,479],["Nordfyn","Sy",229882,26.0,28898,1512,927,29079,3,480],["Langeland","Sy",227818,26.3,33131,385,582,11760,0,482],["Ærø","Sy",214961,26.1,25954,226,313,5722,3,492],["Haderslev","Sy",224326,26.3,31084,2836,1845,55143,0,510],["Billund","Sy",243911,24.0,27167,1612,812,27295,3,530],["Sønderborg","Sy",229766,25.7,30066,3654,2860,74049,0,540],["Tønder","Sy",221903,25.3,30799,1767,1223,36033,0,550],["Esbjerg","Sy",242809,26.1,28480,6522,3213,114976,3,561],["Fanø","Sy",312651,26.1,18660,133,117,3312,1,563],["Varde","Sy",244466,25.1,26154,2820,1685,49389,3,573],["Vejen","Sy",237013,25.8,26811,2449,1338,42642,3,575],["Aabenraa","Sy",222656,25.6,29875,2922,1898,58235,0,580],["Fredericia","Sy",242276,25.5,32524,2969,1519,53227,0,607],["Horsens","Mi",229838,25.69,25889,6858,2299,99993,3,615],["Kolding","Sy",242837,25.5,26487,5853,2526,96791,3,621],["Vejle","Sy",250523,23.4,25319,8271,3210,124164,3,630],["Herning","Mi",233241,25.4,23971,5491,2572,90838,3,657],["Holstebro","Mi",230399,25.5,23502,3728,1708,59489,3,661],["Lemvig","Mi",254015,25.7,25005,862,711,18443,3,665],["Struer","Mi",226903,25.3,27880,897,738,19953,3,671],["Syddjurs","Mi",240297,25.9,22219,2709,1438,44592,3,706],["Norddjurs","Mi",224113,26.0,30065,1812,1244,36434,0,707],["Favrskov","Mi",241189,25.7,18125,3753,1243,49966,1,710],["Odder","Mi",245009,25.1,21748,1540,785,24527,3,727],["Randers","Mi",223853,26.0,30615,6288,2815,101144,0,730],["Silkeborg","Mi",245539,25.5,20939,7897,2481,104057,3,740],["Samsø","Mi",239663,25.9,27128,156,168,3607,3,741],["Skanderborg","Mi",253710,26.0,16126,5172,1480,66774,1,746],["Aarhus","Mi",244758,24.52,24033,23618,7011,383985,3,751],["Ikast-Brande","Mi",221756,25.1,26501,2742,1151,43573,3,756],["Ringkøbing-Skjern","Mi",244149,25.0,23719,3045,1889,55165,3,760],["Hedensted","Mi",233179,25.52,21818,3094,1313,48934,3,766],["Morsø","No",220486,25.8,29378,978,757,19205,0,773],["Skive","Mi",229938,25.5,27536,2149,1554,43891,3,779],["Thisted","No",220841,25.5,27077,2455,1344,42455,3,787],["Viborg","Mi",233350,25.5,25326,5533,2793,98009,3,791],["Brønderslev","No",215380,26.3,26702,2321,1161,36595,3,810],["Frederikshavn","No",233692,26.2,29445,2631,2207,57227,0,813],["Vesthimmerland","No",222878,26.3,30115,1734,1274,35469,0,820],["Læsø","No",244879,26.3,28022,63,94,1666,3,825],["Rebild","No",240045,25.83,18819,2315,799,31389,1,840],["Mariagerfjord","No",231447,25.9,27302,2289,1288,41515,3,846],["Jammerbugt","No",227870,25.7,25933,2061,1214,37934,3,849],["Aalborg","No",229784,25.6,25256,13502,5318,227520,3,851],["Hjørring","No",227965,26.21,27166,3281,2203,62761,3,860]];
+const FOD=[4738, 4738, 4981, 4853, 5157, 5173, 5767, 5767, 5523, 5345, 4893, 4679, 4910, 4742, 4870, 4798, 5285, 5193, 5401, 5559, 5399, 5401, 4983, 4856, 5061, 4660, 5065, 5011, 5291, 5326, 5638, 5457, 5243, 5213, 4755, 4756, 4929, 4505, 4795, 4898, 5177, 5245, 5674, 5715, 5463, 5276, 4879, 4611, 4937, 4780, 4933, 4821, 5052, 5367, 5625, 5680, 5196, 5200, 4719, 4627, 5092, 4770, 5286, 4989, 5324, 5246, 5889, 5828, 5416, 5593, 5136, 4904, 4880, 4609, 4805, 4484, 4960, 5085, 5318, 5314, 5054, 4886, 4555, 4480, 4734, 4412, 4820, 4525, 4886, 4982, 5240, 5126, 4924, 4973, 4435, 4412, 4542, 4561, 4707, 4727, 4896, 4728, 5131, 5008, 4801, 4882, 4660, 4436, 4793, 4434, 4912, 4700, 5246, 5018, 5454, 5414, 5205, 5205, 4578, 4484, 4849, 4516, 4939, 4860, 5102, 5298, 5533, 5302, 5157];
+const POP=[49380, 49284, 49269, 49322, 49366, 49413, 49428, 49556, 49724, 49831, 49851, 50028, 50081, 50222, 50297, 50485, 50600, 50871, 50960, 51270, 51341, 51509, 51609, 51786, 51842, 52027, 52047, 52264, 52380, 52493, 52538, 52857, 52831, 52971, 52918, 53064, 52964, 53095, 53074, 53254, 53282, 53405, 53480, 53498, 53416, 53487, 53529, 53534, 53527, 53472, 53422, 53448, 53451, 53329, 53247, 53277, 53267, 53223, 53324, 53474, 53443, 53549, 53625, 53773, 53760, 53785, 53803, 53759, 53760, 53757, 53973, 54155, 54228, 54152, 54234, 54267];
+const DR={"101":[68541.0,73737],"147":[62855.0,68082],"151":[88632.0,85833],"153":[86513.0,93118],"155":[68858.0,72394],"157":[68299.0,70911],"159":[77598.0,80555],"161":[75871.0,82901],"163":[78733.0,84293],"165":[91652.0,91077],"167":[85258.0,83573],"169":[79594.0,82561],"173":[71235.0,71455],"175":[80881.0,84179],"183":[91094.0,93569],"185":[76443.0,80636],"187":[69919.0,76353],"190":[72240.0,75281],"201":[68934.0,69710],"210":[75712.0,77815],"217":[78431.0,79645],"219":[71153.0,73013],"223":[70135.0,72141],"230":[68914.0,71857],"240":[67038.0,70854],"250":[74777.0,76913],"253":[68700.0,77571],"259":[76472.0,79179],"260":[83104.0,79117],"265":[70853.0,72929],"269":[68337.0,71515],"270":[76760.0,76269],"306":[88665.0,87557],"316":[73019.0,80524],"320":[75508.0,80331],"326":[82295.0,85595],"329":[74714.0,80548],"330":[79684.0,86022],"336":[74781.0,78118],"340":[77340.0,80529],"350":[67977.0,73751],"360":[103525.0,98453],"370":[74877.0,81026],"376":[87683.0,88834],"390":[82002.0,84898],"400":[87673.0,82597],"410":[71282.0,76273],"420":[79296.0,83206],"430":[77917.0,80279],"440":[77386.0,80414],"450":[82129.0,82910],"461":[72378.0,79086],"479":[75576.0,80982],"480":[79141.0,83331],"482":[97506.0,89028],"492":[96905.0,82277],"510":[80309.0,84799],"530":[80322.0,80796],"540":[79037.0,84182],"550":[81175.0,86351],"561":[78181.0,81773],"563":[82733.0,74391],"573":[75753.0,81214],"575":[76506.0,81403],"580":[79073.0,84299],"607":[81593.0,85207],"615":[73309.0,78861],"621":[71200.0,79510],"630":[67559.0,78809],"657":[71819.0,77449],"661":[71813.0,76931],"665":[78358.0,82176],"671":[79474.0,83775],"706":[73529.0,76175],"707":[83878.0,84045],"710":[66980.0,72973],"727":[71739.0,75881],"730":[77826.0,83496],"740":[69368.0,74702],"741":[96539.0,82464],"746":[67892.0,71755],"751":[68053.0,73452],"756":[69867.0,80010],"760":[75065.0,78900],"766":[70447.0,75373],"773":[88592.0,85966],"779":[80033.0,83104],"787":[77212.0,82244],"791":[72299.0,78537],"810":[79506.0,80890],"813":[80176.0,84708],"820":[82214.0,86031],"825":[119824.0,85547],"840":[68199.0,73863],"846":[76308.0,81155],"849":[77809.0,80541],"851":[71519.0,76001],"860":[82953.0,82167]};
+const EC={"dag":{"2019":294744.0,"2020":295396.0,"2021":301697.0,"2022":303397.0,"2023":306824.0,"2024":329987.0,"2025":331367.0},"ald":{"2019":433626.0,"2020":467156.0,"2021":498066.0,"2022":499043.0,"2023":512232.0,"2024":529196.0,"2025":568709.0},"k05":{"2019":3953,"2020":4008,"2021":3962,"2022":3954,"2023":3872,"2024":3767,"2025":3618,"2026":3550},"k80":{"2019":2371,"2020":2389,"2021":2409,"2022":2464,"2023":2512,"2024":2571,"2025":2698,"2026":2830},"f05":{"2026":3550,"2027":3522,"2028":3450,"2029":3480,"2030":3501},"f80":{"2026":2830,"2027":2994,"2028":3065,"2029":3157,"2030":3207}};
+const D3={"BR":{"t6":1216992.0,"t7":1010460.0,"items":[["Bloktilskud",-319704.0],["Udligning af beskatningsgrundlag",18384.0],["Udligning af udgiftsbehov",-25032.0],["Udligning af selskabsskat",8952.0],["Tilskud til kommuner med statsgaranti i 2024",108744.0],["Øvrige tilskud",2124.0]]},"PL":{"2019":1.195,"2020":1.17,"2021":1.151,"2022":1.11,"2023":1.08,"2024":1.038,"2025":1.0},"EC2":{"dag":{"2019":294744.0,"2020":295396.0,"2021":301697.0,"2022":303397.0,"2023":306824.0,"2024":329987.0,"2025":331367.0},"ald":{"2019":433626.0,"2020":467156.0,"2021":498066.0,"2022":499043.0,"2023":512232.0,"2024":529196.0,"2025":568709.0},"k05":{"2019":3953,"2020":4008,"2021":3962,"2022":3954,"2023":3872,"2024":3767,"2025":3618,"2026":3550},"k80":{"2019":2371,"2020":2389,"2021":2409,"2022":2464,"2023":2512,"2024":2571,"2025":2698,"2026":2830},"f05":{"2026":3550,"2027":3522,"2028":3450,"2029":3480,"2030":3501},"f80":{"2026":2830,"2027":2994,"2028":3065,"2029":3157,"2030":3207}},"KO":{"A":{"2019":[641,703,639,656,680,634],"2020":[604,675,721,656,659,693],"2021":[602,613,695,725,655,672],"2022":[603,625,631,687,737,671],"2023":[541,604,629,646,703,749],"2024":[577,567,642,629,644,708],"2025":[505,588,570,659,646,650],"2026":[513,520,593,585,681,658]},"R":{"0":[1.0530421216848673,1.0149006622516556,1.0382059800664452,1.0016583747927033,1.0480591497227356,1.0190641247833623,1.0297029702970297],"1":[1.0256045519203414,1.0296296296296297,1.0293637846655792,1.0064,1.0629139072847682,1.0052910052910053,1.0085034013605443],"2":[1.02660406885759,1.0055478502080444,0.9884892086330935,1.0237717908082409,1.0,1.0264797507788161,1.0263157894736843],"3":[1.0045731707317074,0.9984756097560976,1.016551724137931,1.0232896652110626,0.9969040247678018,1.027027027027027,1.0333839150227617],"4":[1.0191176470588235,1.0197268588770865,1.0244274809160305,1.016282225237449,1.0071123755334281,1.0093167701863355,1.0185758513931888]}},"PR":{"2016":{"2016":52831,"2017":53425,"2018":53988,"2019":54625,"2020":55169,"2021":55657,"2022":56119,"2023":56569},"2017":{"2017":52964,"2018":53434,"2019":53857,"2020":54314,"2021":54742,"2022":55155,"2023":55567,"2024":55982},"2018":{"2018":53282,"2019":53712,"2020":54111,"2021":54517,"2022":54903,"2023":55286,"2024":55672,"2025":56063},"2019":{"2019":53416,"2020":53659,"2021":53897,"2022":54129,"2023":54367,"2024":54617,"2025":54876,"2026":55142},"2020":{"2020":53527,"2021":53728,"2022":53924,"2023":54130,"2024":54345,"2025":54566,"2026":54800,"2027":55042},"2021":{"2021":53451,"2022":53623,"2023":53872,"2024":54135,"2025":54402,"2026":54677,"2027":54958,"2028":55241},"2022":{"2022":53267,"2023":53613,"2024":53439,"2025":53503,"2026":53656,"2027":53820,"2028":53995,"2029":54170},"2023":{"2023":53443,"2024":53558,"2025":53186,"2026":53206,"2027":53250,"2028":53321,"2029":53407,"2030":53499},"2024":{"2024":53760,"2025":53825,"2026":53439,"2027":53441,"2028":53455,"2029":53474,"2030":53497,"2031":53516},"2025":{"2025":53760,"2026":53895,"2027":53477,"2028":53522,"2029":53569,"2030":53623,"2031":53674,"2032":53720},"2026":{"2026":54228,"2027":54513,"2028":54119,"2029":54297,"2030":54472,"2031":54639,"2032":54795}},"ACT":{"2008":49380,"2009":49366,"2010":49724,"2011":50081,"2012":50600,"2013":51341,"2014":51842,"2015":52380,"2016":52831,"2017":52964,"2018":53282,"2019":53416,"2020":53527,"2021":53451,"2022":53267,"2023":53443,"2024":53760,"2025":53760,"2026":54228},"EA":[81643,104898,35989,29474,35978,36922,34386,37879,40364,43287,47508,50735,36994,46938,132393,81615],"PAR":{"t":0.25048,"Yg":256887,"Pg":78603,"sk":0.254,"blok":7657}};
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d=0)=>v.toLocaleString('da-DK',{minimumFractionDigits:d,maximumFractionDigits:d});
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const HV=K.findIndex(k=>k[9]===167);
+const INK='var(--ink)',MUTE='var(--mute)',Y='var(--y)',BLUE='var(--blue)',GREY='var(--grey)';
+const corr=(a,b)=>{const n=a.length,ma=a.reduce((s,v)=>s+v,0)/n,mb=b.reduce((s,v)=>s+v,0)/n;let sab=0,saa=0,sbb=0;for(let i=0;i<n;i++){const x=a[i]-ma,y=b[i]-mb;sab+=x*y;saa+=x*x;sbb+=y*y}return sab/Math.sqrt(saa*sbb)};
+function ticks(a,b,n){let st=Math.pow(10,Math.floor(Math.log10((b-a)/n)));const e=(b-a)/n/st;if(e>=7.5)st*=10;else if(e>=3.5)st*=5;else if(e>=1.5)st*=2;const t=[];for(let v=Math.ceil(a/st)*st;v<=b+1e-9;v+=st)t.push(+v.toFixed(10));return t}
+function frame(svg,o){
+  const w=svg.clientWidth||600,h=o.h||Math.round(Math.min(440,Math.max(250,w*.7)));
+  svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
+  const L=o.L||54,R=14,T=14,B=46;
+  const sx=v=>L+(v-o.x0)/(o.x1-o.x0)*(w-L-R),sy=v=>h-B-(v-o.y0)/(o.y1-o.y0)*(h-T-B);
+  let s='';
+  const xt=ticks(o.x0,o.x1,w<480?4:6),yt=ticks(o.y0,o.y1,5);
+  yt.forEach(v=>{s+=`<line x1="${L}" x2="${w-R}" y1="${sy(v)}" y2="${sy(v)}" stroke="var(--con)"/><text x="${L-8}" y="${sy(v)+4}" text-anchor="end" font-size="13" fill="${MUTE}">${esc(o.fy?o.fy(v):fmt(v))}</text>`});
+  xt.forEach(v=>{s+=`<text x="${sx(v)}" y="${h-B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">${esc(o.fx?o.fx(v):fmt(v))}</text>`});
+  s+=`<text x="${w-R}" y="${h-6}" text-anchor="end" font-size="13" fill="${INK}" font-weight="700">${esc(o.xl)}</text><text x="${L}" y="${T-2}" font-size="13" fill="${INK}" font-weight="700" dominant-baseline="hanging" dx="6">${esc(o.yl)}</text>`;
+  return {w,h,sx,sy,s,L,R,T,B};
+}
+function ext(a,p=.06){let mn=Math.min(...a),mx=Math.max(...a);const d=(mx-mn)*p;return[mn-d,mx+d]}
+function label(f,x,y,t){const right=x>f.w*.62;return `<text x="${right?x-12:x+12}" y="${y-10}" text-anchor="${right?'end':'start'}" font-size="15" font-weight="800" fill="${INK}" paint-order="stroke" stroke="var(--bg)" stroke-width="4">${esc(t)}</text>`}
+function scatter(svg,pts,o){
+  const xs=pts.map(p=>p.x),ys=pts.map(p=>p.y);[o.x0,o.x1]=o.xr||ext(xs);[o.y0,o.y1]=o.yr||ext(ys);
+  const f=frame(svg,o);let s=f.s;const rr=f.w<500?5:6.5;
+  if(o.line){const[a,b]=o.line;s+=`<line x1="${f.sx(o.x0)}" y1="${f.sy(a+b*o.x0)}" x2="${f.sx(o.x1)}" y2="${f.sy(a+b*o.x1)}" stroke="${INK}" stroke-width="3"/>`}
+  pts.forEach((p,i)=>{if(!p.hl)s+=`<circle data-i="${i}" cx="${f.sx(p.x)}" cy="${f.sy(p.y)}" r="${rr}" fill="${p.col||GREY}" fill-opacity="${p.col?.9:.75}" stroke="var(--bg)" stroke-width="1.2"/>`});
+  pts.forEach((p,i)=>{if(p.hl){s+=`<circle data-i="${i}" cx="${f.sx(p.x)}" cy="${f.sy(p.y)}" r="${rr+3}" fill="${p.col||Y}" stroke="${INK}" stroke-width="2.5"/>`;if(o.sel==null)s+=label(f,f.sx(p.x),f.sy(p.y),p.n)}});
+  if(o.extra)s+=o.extra(f);
+  if(o.sel!=null){const p=pts[o.sel];s+=`<circle cx="${f.sx(p.x)}" cy="${f.sy(p.y)}" r="${rr+6}" fill="none" stroke="${BLUE}" stroke-width="3"/>`+label(f,f.sx(p.x),f.sy(p.y),p.n)}
+  svg.innerHTML=s;return f;
+}
+function pickable(svg,st,cb){svg.addEventListener('click',e=>{const c=e.target.closest('circle[data-i]');if(!c)return;st.sel=+c.dataset.i;cb(st.sel)})}
+
+/* hero r demo */
+let seed=7;const rnd=()=>{seed|=0;seed=seed+0x6D2B79F5|0;let t=Math.imul(seed^seed>>>15,1|seed);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+const N=70,z1=[],z2=[];for(let i=0;i<N;i++){const u=rnd()||1e-9,v=rnd();z1.push(Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v));z2.push(Math.sqrt(-2*Math.log(u))*Math.sin(2*Math.PI*v))}
+const std=a=>{const m=a.reduce((s,v)=>s+v,0)/a.length;const c=a.map(v=>v-m);const sd=Math.sqrt(c.reduce((s,v)=>s+v*v,0)/a.length);return c.map(v=>v/sd)};
+const Z1=std(z1);let Z2=std(z2);{const k=Z1.reduce((s,v,i)=>s+v*Z2[i],0)/N;Z2=std(Z2.map((v,i)=>v-k*Z1[i]))}
+function rdemo(){const r=$('rsl').value/100;const pts=Z1.map((x,i)=>({x,y:r*x+Math.sqrt(1-r*r)*Z2[i],col:INK}));
+  scatter($('rdemo'),pts,{xr:[-3,3],yr:[-3.2,3.2],xl:'Tal A',yl:'Tal B',fx:()=>'',fy:()=>'',L:14,h:Math.round(Math.min(300,($('rdemo').clientWidth||400)*.62))});
+  $('rnum').textContent=(r>0?'+':r<0?'−':'')+fmt(Math.abs(r),2);
+  const a=Math.abs(r),dir=r>0?'Når A stiger, stiger B også.':'Når A stiger, falder B.';
+  $('rtxt').textContent=a<.1?'Ingen sammenhæng: prikkerne er bare en sky.':a<.4?'Svag sammenhæng. '+dir+' Men kun en smule.':a<.7?'Tydelig sammenhæng. '+dir:a<.95?'Stærk sammenhæng. '+dir:a<1?'Næsten perfekt. '+dir:'Perfekt: alle prikker ligger på en linje.'}
+$('rsl').addEventListener('input',rdemo);
+
+/* guide */
+const G=[['Hvordan ser det typiske ud?','Gennemsnit og median','midten'],['Hænger to ting sammen?','Korrelation','korrelation'],['Hvor meget ændrer Y sig, når X stiger?','Regression','regression'],['Er to eller flere grupper reelt forskellige?','t-test og ANOVA','grupper'],['Hvordan udvikler det sig over tid?','Tidsserieanalyse','tid'],['Hvem ligner hinanden?','Klyngeanalyse','klynger'],['Er det noget, jeg kan stole på?','Tjek for en tredje faktor','faelden']];
+$('guide').innerHTML=G.map(g=>`<a href="#${g[2]}"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></a>`).join('');
+
+/* mean / median */
+let cut=false;
+function strip(){const svg=$('strip');const idx=K.map((k,i)=>i).sort((a,b)=>K[b][2]-K[a][2]);const out=new Set(cut?idx.slice(0,4):[]);
+  const vals=K.filter((k,i)=>!out.has(i)).map(k=>k[2]/1000).sort((a,b)=>a-b);const mean=vals.reduce((s,v)=>s+v,0)/vals.length,n=vals.length,med=n%2?vals[(n-1)/2]:(vals[n/2-1]+vals[n/2])/2;
+  const o={x0:200,x1:540,y0:0,y1:1,xl:'Tusind kr. pr. indbygger',yl:'',fy:()=>'',L:14,h:230};const f=frame(svg,o);let s=f.s;
+  K.forEach((k,i)=>{const y=.18+((i*37)%61)/61*.5;const x=f.sx(k[2]/1000);s+=`<circle cx="${x}" cy="${f.sy(y)}" r="${i===HV?8:5.5}" fill="${i===HV?Y:out.has(i)?'none':GREY}" stroke="${i===HV?INK:out.has(i)?GREY:'var(--bg)'}" stroke-width="${i===HV?2.5:1.2}" ${out.has(i)?'stroke-dasharray="2 2"':''}/>`});
+  const ln=(v,t,c,yy)=>`<line x1="${f.sx(v)}" x2="${f.sx(v)}" y1="${f.sy(.95)}" y2="${f.sy(.08)}" stroke="${c}" stroke-width="3"/><text x="${f.sx(v)+(yy?6:-6)}" y="${f.sy(.92)}" text-anchor="${yy?'start':'end'}" font-size="14" font-weight="800" fill="${INK}">${t}</text>`;
+  s+=ln(med,'Median',BLUE,false)+ln(mean,'Gennemsnit',INK,true);svg.innerHTML=s;
+  $('mMean').textContent=fmt(mean);$('mMed').textContent=fmt(med);$('mDiff').textContent=fmt(mean-med);
+  $('mAll').setAttribute('aria-pressed',!cut);$('mCut').setAttribute('aria-pressed',cut)}
+$('mAll').onclick=()=>{cut=false;strip()};$('mCut').onclick=()=>{cut=true;strip()};
+
+/* korrelation */
+const OE=new Set([563,825,741,492]);const RICH=new Set(K.map(k=>k).sort((a,b)=>b[2]-a[2]).slice(0,5).map(k=>k[9]));
+const FIL={all:()=>true,rich:k=>!RICH.has(k[9]),oe:k=>!OE.has(k[9])};
+const fstate={1:'all',3:'all'};
+const sub=f=>K.filter(FIL[f]);
+const fitL=(xs,ys)=>{const n=xs.length,mx=xs.reduce((a,b)=>a+b,0)/n,my=ys.reduce((a,b)=>a+b,0)/n;let sxy=0,sxx=0;for(let i=0;i<n;i++){sxy+=(xs[i]-mx)*(ys[i]-my);sxx+=(xs[i]-mx)**2}const b=sxy/sxx;return[my-b*mx,b]};
+const sgn=r=>(r>0?'+':'−')+fmt(Math.abs(r),2);
+const s1={sel:null};
+function sc1(){const S=sub(fstate[1]);const P=S.map(k=>({x:k[2]/1000,y:k[3],n:k[0],hl:k[9]===167}));
+  scatter($('sc1'),P,{xr:[195,545],yr:[23.2,26.5],xl:'Beskatningsgrundlag, 1.000 kr. pr. indb.',yl:'Skatteprocent',fy:v=>fmt(v,1),sel:s1.sel});
+  $('r1').textContent='r = '+sgn(corr(P.map(p=>p.x),P.map(p=>p.y)))+' ('+S.length+' kommuner)';
+  if(s1.sel!=null){const k=S[s1.sel];$('sc1p').textContent=`${k[0]}: beskatningsgrundlag ${fmt(k[2]/1000)}.000 kr. pr. indbygger, skatteprocent ${fmt(k[3],1)} %`}else $('sc1p').textContent='Tryk på en prik for at se kommunen.'}
+pickable($('sc1'),s1,()=>sc1());
+document.querySelectorAll('.fset').forEach(g=>g.addEventListener('click',e=>{const b=e.target.closest('button[data-f]');if(!b)return;const n=g.dataset.for;fstate[n]=b.dataset.f;g.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));if(n==='1'){s1.sel=null;sc1()}else{s3.sel=null;sc3()}}));
+
+/* fælden */
+let shr=false;const s2={sel:null};
+function sc2(){const P=K.map((k,i)=>shr?{x:k[5]/k[7]*100,y:k[6]/k[7]*100,n:k[0],hl:i===HV}:{x:k[5],y:k[6],n:k[0],hl:i===HV});
+  scatter($('sc2'),P,{xl:shr?'Småbørn 0–5 år, % af befolkningen':'Antal småbørn 0–5 år',yl:shr?'85+ år, % af befolkningen':'Antal 85+ år',fx:v=>shr?fmt(v,1):fmt(v),fy:v=>shr?fmt(v,1):fmt(v),sel:s2.sel,L:shr?44:58});
+  const r=corr(P.map(p=>p.x),P.map(p=>p.y));const t=`r = ${r>0?'+':'−'}${fmt(Math.abs(r),2)}. `;
+  $('sc2p').textContent=s2.sel!=null?t+K[s2.sel][0]:t+(shr?'Nu er størrelsen taget ud, og sammenhængen vender.':'Store kommuner som København trækker begge tal op.');
+  $('tCnt').setAttribute('aria-pressed',!shr);$('tShr').setAttribute('aria-pressed',shr)}
+$('tCnt').onclick=()=>{shr=false;s2.sel=null;sc2()};$('tShr').onclick=()=>{shr=true;s2.sel=null;sc2()};pickable($('sc2'),s2,()=>sc2());
+
+/* regression */
+const s3={sel:null};
+function sc3(){const S=sub(fstate[3]);const P=S.map(k=>({x:k[2]/1000,y:k[3],n:k[0],hl:k[9]===167}));const[A,Bk]=fitL(P.map(p=>p.x),P.map(p=>p.y));const r=corr(P.map(p=>p.x),P.map(p=>p.y));
+  const xv=+$('xsl').value,yv=A+Bk*xv;
+  scatter($('sc3'),P,{xr:[195,545],yr:[23.2,26.5],xl:'Beskatningsgrundlag, 1.000 kr. pr. indb.',yl:'Skatteprocent',fy:v=>fmt(v,1),line:[A,Bk],sel:s3.sel,
+   extra:f=>`<line x1="${f.sx(xv)}" x2="${f.sx(xv)}" y1="${f.h-f.B}" y2="${f.sy(yv)}" stroke="${BLUE}" stroke-width="2" stroke-dasharray="5 4"/><line x1="${f.L}" x2="${f.sx(xv)}" y1="${f.sy(yv)}" y2="${f.sy(yv)}" stroke="${BLUE}" stroke-width="2" stroke-dasharray="5 4"/><rect x="${f.sx(xv)-7}" y="${f.sy(yv)-7}" width="14" height="14" fill="${BLUE}"/>`});
+  $('px').textContent=fmt(xv)+'.000 kr.';$('py').textContent=fmt(yv,1)+' %';
+  $('slope').textContent='ca. '+fmt(Math.abs(Bk*10),2)+' procentpoint '+(Bk<0?'lavere':'højere');$('r2').textContent=fmt(r*r,2);
+  const h=K[HV];$('hvres').textContent=`Med dette datagrundlag forventer linjen ${fmt(A+Bk*h[2]/1000,2)} % for Hvidovre. Den faktiske skatteprocent er ${fmt(h[3],1)} %.`}
+$('xsl').addEventListener('input',sc3);pickable($('sc3'),s3,()=>sc3());
+
+/* grupper */
+const RG=[['Ho','Hovedstaden'],['Sj','Sjælland'],['Sy','Syddanmark'],['Mi','Midtjylland'],['No','Nordjylland']];
+function regs(){$('regs').innerHTML=RG.map(r=>{const m=K.filter(k=>k[1]===r[0]);const mean=m.reduce((s,k)=>s+k[2],0)/m.length/1000;return `<div class="row"><b>${r[1]}<small>${m.length} kommuner · snit ${fmt(mean)}</small></b><svg data-r="${r[0]}"></svg></div>`}).join('')+`<div class="row"><b></b><svg id="regax" style="height:22px"></svg></div>`;
+  document.querySelectorAll('#regs svg[data-r]').forEach(svg=>{const w=svg.clientWidth||500,sx=v=>8+(v-200)/(540-200)*(w-16);const m=K.filter(k=>k[1]===svg.dataset.r);const mean=m.reduce((s,k)=>s+k[2],0)/m.length/1000;
+    svg.setAttribute('viewBox',`0 0 ${w} 34`);let s=`<line x1="8" x2="${w-8}" y1="17" y2="17" stroke="var(--con)" stroke-width="2"/>`;
+    m.forEach(k=>{const h=k[9]===167;s+=`<line x1="${sx(k[2]/1000)}" x2="${sx(k[2]/1000)}" y1="${h?2:8}" y2="${h?32:26}" stroke="${h?Y:GREY}" stroke-width="${h?5:2.5}"/>`});
+    s+=`<rect x="${sx(mean)-7}" y="10" width="14" height="14" fill="${INK}"/>`;svg.innerHTML=s});
+  const ax=$('regax'),w=ax.clientWidth||500,sx=v=>8+(v-200)/(540-200)*(w-16);ax.setAttribute('viewBox',`0 0 ${w} 22`);ax.innerHTML=ticks(200,540,w<480?4:7).map(v=>`<text x="${sx(v)}" y="16" text-anchor="middle" font-size="13" fill="${MUTE}">${fmt(v)}</text>`).join('')}
+
+/* tidsserier */
+let trend=false;
+function line(svg,vals,o){const f=frame(svg,o);let s=f.s;
+  (o.vlines||[]).forEach(([i,t])=>{s+=`<line x1="${f.sx(i)}" x2="${f.sx(i)}" y1="${f.T}" y2="${f.h-f.B}" stroke="var(--con)"/><text x="${f.sx(i)}" y="${f.h-f.B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">${t}</text>`});
+  o.series.forEach(se=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="${se.w}" stroke-linejoin="round" stroke-opacity="${se.op||1}" points="${se.v.map((v,i)=>v==null?'':f.sx(i)+','+f.sy(v)).filter(Boolean).join(' ')}"/>`});
+  svg.innerHTML=s}
+function yearLines(n,per,start,step){const v=[];for(let i=0;i<n;i+=per){const y=start+i/per;if((y-start)%step===0)v.push([i,String(y)])}return v}
+function ts(){const svg=$('ts'),w=svg.clientWidth||600;const roll=FOD.map((v,i)=>i<6||i>FOD.length-7?null:FOD.slice(i-6,i+6).reduce((s,x)=>s+x,0)/12);
+  line(svg,FOD,{x0:0,x1:FOD.length-1,y0:4000,y1:6200,xl:'',yl:'Fødte pr. måned',fx:()=>'',vlines:yearLines(FOD.length,12,2016,w<520?2:1),h:Math.round(Math.min(330,Math.max(230,w*.55))),
+   series:trend?[{v:FOD,c:GREY,w:1.5,op:.6},{v:roll,c:INK,w:4}]:[{v:FOD,c:INK,w:2}]});
+  $('fRaw').setAttribute('aria-pressed',!trend);$('fTr').setAttribute('aria-pressed',trend)}
+$('fRaw').onclick=()=>{trend=false;ts()};$('fTr').onclick=()=>{trend=true;ts()};
+{const m=Array(12).fill(0);for(let y=0;y<10;y++){const yr=FOD.slice(y*12,y*12+12),av=yr.reduce((s,v)=>s+v,0)/12;yr.forEach((v,i)=>m[i]+=v/av/10)}
+ $('months').innerHTML=m.map(v=>`<div class="${v>1.05?'hi':v<.95?'lo':''}" style="height:${Math.round((v-.8)/.35*100)}%" title="${fmt((v-1)*100,0)} %"></div>`).join('')}
+function pop(){const svg=$('pop'),w=svg.clientWidth||600;line(svg,POP,{x0:0,x1:POP.length-1,y0:48000,y1:55500,xl:'',yl:'Indbyggere i Hvidovre',fx:()=>'',L:62,vlines:yearLines(POP.length,4,2008,w<520?6:3),h:Math.round(Math.min(300,Math.max(220,w*.5))),series:[{v:POP,c:INK,w:3}]})}
+
+/* klynger */
+const CC=[INK,BLUE,Y,GREY];const CN=['Lavt skattegrundlag og højt socioøkonomisk udgiftsbehov. Bl.a. Vestegnen og flere provinskommuner','Højt skattegrundlag og lavt udgiftsbehov. Velstående forstæder','Meget højt skattegrundlag. Gentofte, Rudersdal, Hørsholm og Lyngby-Taarbæk','Midtergruppen. Bl.a. København, Aarhus, Odense og Aalborg'];
+$('cl').innerHTML=CN.map((t,c)=>`<div><i style="background:${CC[c]}"></i><span><b>${K.filter(k=>k[8]===c).length} kommuner.</b> ${esc(t)}</span></div>`).join('');
+$('hvgrp').textContent=K.filter(k=>k[8]===K[HV][8]&&k[9]!==167).map(k=>k[0]).join(', ')+'.';
+const s4={sel:null};const P4=K.map((k,i)=>({x:k[2]/1000,y:k[4]/1000,n:k[0],col:CC[k[8]],hl:i===HV}));
+function sc4(){scatter($('sc4'),P4,{xl:'Beskatningsgrundlag, 1.000 kr. pr. indb.',yl:'Socioøk. udgiftsbehov, 1.000 kr. pr. indb.',sel:s4.sel,L:44})}
+pickable($('sc4'),s4,i=>{sc4();$('sc4p').textContent=`${K[i][0]}: grundlag ${fmt(K[i][2]/1000)}.000 kr., socioøkonomisk behov ${fmt(K[i][4])} kr. pr. indbygger`});
+
+/* quiz */
+const Q=[['Du vil se, om kommuner med mange ældre også har høje udgifter til hjemmehjælp.',['Korrelation','Tidsserie','Klyngeanalyse'],0,'Du spørger, om to tal hænger sammen. Det er korrelation.'],
+['Du vil vide, hvor mange kroner udgifterne stiger for hver ekstra ældre borger.',['Median','Regression','Chi-i-anden'],1,'"Hvor meget" i kroner er regressionens spørgsmål. Linjens hældning giver svaret.'],
+['Du skal finde de ti kommuner, der ligner Hvidovre mest, så I kan sammenligne jer med dem.',['T-test','Gennemsnit','Klyngeanalyse'],2,'Klyngeanalyse samler kommuner, der ligner hinanden på flere oplysninger på én gang.'],
+['Et par villaer i kommunen er solgt for 20 millioner. Hvad er en typisk huspris?',['Median','Gennemsnit','Regression'],0,'Medianen lader sig ikke trække op af de få dyre villaer. Det gør gennemsnittet.'],
+['Er sygefraværet reelt højere på daginstitutioner end på skoler, eller er forskellen tilfældig?',['Korrelation','T-test','Tidsserie'],1,'To grupper, og spørgsmålet er, om forskellen er ægte. Det er t-testens opgave.'],
+['Hvordan har antallet af fødte udviklet sig de sidste ti år, og er der et mønster hen over året?',['Klyngeanalyse','Chi-i-anden','Tidsserieanalyse'],2,'Udvikling over tid med trend og sæson er en tidsserie.']];
+let score=0;
+$('qs').innerHTML=Q.map((q,i)=>`<div class="q"><p>${i+1}. ${esc(q[0])}</p><div class="seg">${q[1].map((a,j)=>`<button data-q="${i}" data-a="${j}">${esc(a)}</button>`).join('')}</div><div class="fb" id="fb${i}"></div></div>`).join('');
+$('qs').addEventListener('click',e=>{const b=e.target.closest('button[data-q]');if(!b)return;const i=+b.dataset.q,j=+b.dataset.a,q=Q[i];const bs=b.parentNode.querySelectorAll('button');if(bs[0].disabled)return;
+  bs.forEach((x,k)=>{x.disabled=true;if(k===q[2])x.classList.add('ok');else if(k===j)x.classList.add('no')});
+  if(j===q[2])score++;$('fb'+i).textContent=(j===q[2]?'Rigtigt! ':'Ikke helt. ')+q[3];$('score').textContent=`${score} af 6`});
+
+function allSt(){rdemo();strip();sc1();sc2();sc3();regs();ts();pop();sc4()}
+
+
+/* ===== Del 2: økonomi ===== */
+const mio=v=>fmt(v/1000,1)+' mio.';const tkr=v=>fmt(Math.round(v));
+const press=(sel,b)=>document.querySelectorAll(sel).forEach(x=>x.setAttribute('aria-pressed',x===b));
+const barRows=(el,rows,max,fmtv)=>{el.innerHTML=rows.map(r=>{const w=Math.min(100,Math.abs(r[1])/max*50);const neg=r[1]<0;return `<div class="bar"><span>${esc(r[0])}</span><div class="t"><div class="f ${r[2]||(neg?'neg':'pos')}" style="${neg?`right:50%`:`left:50%`};width:${w}%"></div><div style="position:absolute;left:50%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)"></div></div><b>${esc(fmtv(r[1]))}</b></div>`}).join('')};
+const YRS=['2027','2028','2029','2030'];
+
+const G2=[['Hvorfor stiger udgiften?','1. Mængde-pris','maengde'],['Hvad betyder det år for år?','2. Budgetkonsekvens','budget'],['Hvor sikker er konklusionen?','3. Følsomhed og scenarier','foelsomhed'],['Kan det betale sig for kommunen?','4. Business case','businesscase'],['Bruger vi mere end forventet?','5. Korrigeret benchmarking','benchmark'],['Hvad koster én mere?','6. Enheds- og marginalomkostning','enhed'],['Hvor stor skal effekten mindst være?','7. Break-even','breakeven'],['Virkede det?','8. Effektmåling','effekt'],['Hvad er billigst over tid?','9. Nutidsværdi','nutid'],['Hvordan vejer vi flere hensyn?','10. Multikriterieanalyse','mcda']];
+$('guide2').innerHTML=G2.map(g=>`<a href="#${g[2]}"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></a>`).join('');
+
+/* 1 mængde-pris */
+let mpA=false;
+function mp(){const U=mpA?EC.ald:EC.dag,N=mpA?EC.k80:EC.k05,F=mpA?EC.f80:EC.f05;
+  const n19=N['2019'],n25=N['2025'],p19=U['2019']/n19,p25=U['2025']/n25;
+  const me=(n25-n19)*p19,pe=(p25-p19)*n25;const mx=Math.max(Math.abs(me),Math.abs(pe),Math.abs(me+pe));
+  barRows($('mpBars'),[['Mængde',me],['Pris',pe],['I alt',me+pe,'acc']],mx,v=>(v>0?'+':'−')+mio(Math.abs(v)));
+  $('mpK').innerHTML=`<div><small>${mpA?'80+-årige':'0–5-årige'} 2019 → 2025</small><span class="big">${fmt(n19)} → ${fmt(n25)}</span></div><div><small>Pris pr. person 2019 → 2025 (1.000 kr.)</small><span class="big">${fmt(p19)} → ${fmt(p25)}</span></div>`;
+  const g=+$('mpG').value/100;$('mpGv').textContent=fmt(g*100,1)+' %';
+  const rows=YRS.map((y,i)=>{const n=F[y],p=p25*Math.pow(1+g,+y-2025),u=n*p;return[y,n,p,u,u-U['2025']]});
+  $('mpT').innerHTML=`<thead><tr><th>År</th><th>Antal</th><th>Pris pr. person</th><th>Udgift</th><th>Ændring ift. 2025</th></tr></thead><tbody>`+
+   `<tr><td>2025 (regnskab)</td><td>${fmt(n25)}</td><td>${fmt(p25)}</td><td>${mio(U['2025'])}</td><td></td></tr>`+
+   rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td>${mio(r[3])}</td><td>${r[4]>=0?'+':'−'}${mio(Math.abs(r[4]))}</td></tr>`).join('')+'</tbody>';
+  press('#mpD,#mpA',mpA?$('mpA'):$('mpD'))}
+$('mpD').onclick=()=>{mpA=false;mp()};$('mpA').onclick=()=>{mpA=true;mp()};$('mpG').addEventListener('input',mp);
+
+/* gennemgående case */
+const C0={n:60,inv:12000,impl:250000,drift:4000,min:15,tp:450,re:.6};
+const IND=[[.5,1,1,1],[.25,.5,.75,1]];
+$('caseDl').innerHTML=[['Antal borgere','60'],['Indkøb pr. dispenser','12.000 kr.'],['Implementering (første år)','250.000 kr.'],['Drift pr. dispenser pr. år','4.000 kr.'],['Sparet tid pr. borger pr. dag','15 min.'],['Timepris i hjemmeplejen','450 kr.']].map(a=>`<div><dt>${a[0]}</dt><dd>${a[1]}</dd></div>`).join('');
+const gross=c=>c.n*365*c.min/60*c.tp*c.re;
+const invest=c=>c.n*c.inv+c.impl;
+const payback=c=>{const net=gross(c)-c.n*c.drift;return net<=0?Infinity:invest(c)/net*12};
+
+/* 2 budgetkonsekvens */
+let bkInd=0,bkRe=.6;
+function bk(){const c={...C0,re:bkRe};const rows=YRS.map((y,i)=>{const inv=i===0?-invest(c):0,dr=-c.n*c.drift,ge=gross(c)*IND[bkInd][i];return[y,inv,dr,ge,inv+dr+ge]});
+  const k=v=>(v<0?'−':'')+tkr(Math.abs(v)/1000);
+  $('bkT').innerHTML=`<thead><tr><th>1.000 kr.</th>${YRS.map(y=>`<th>${y}</th>`).join('')}</tr></thead><tbody>`+
+   [['Indkøb og implementering',1],['Drift af dispensere',2],['Gevinst i hjemmeplejen',3]].map(r=>`<tr><td>${r[0]}</td>${rows.map(x=>`<td>${k(x[r[1]])}</td>`).join('')}</tr>`).join('')+
+   `<tr class="sum"><td>Nettovirkning</td>${rows.map(x=>`<td>${k(x[4])}</td>`).join('')}</tr></tbody>`;
+  const mx=Math.max(...rows.map(r=>Math.abs(r[4])),1);barRows($('bkB'),rows.map(r=>[r[0],r[4]]),mx,v=>(v<0?'−':'+')+tkr(Math.abs(v)/1000))}
+document.querySelectorAll('[data-ind]').forEach(b=>b.onclick=()=>{bkInd=+b.dataset.ind;press('[data-ind]',b);bk()});
+document.querySelectorAll('[data-re]').forEach(b=>b.onclick=()=>{bkRe=+b.dataset.re;press('[data-re]',b);bk()});
+
+/* 3 følsomhed */
+const SC={p:{min:10,re:.4,n:50},f:{},o:{min:20,re:.8,n:70}};let scK='f';
+const PAR=[['min','Sparet tid'],['re','Realiseringsgrad'],['tp','Timepris'],['n','Antal borgere'],['inv','Pris pr. dispenser'],['drift','Drift pr. dispenser'],['impl','Implementering']];
+const mo=v=>v===Infinity?'aldrig':fmt(v,0)+' mdr.';
+function fs(){const c={...C0,...SC[scK]};const base=payback(c);
+  $('scK').innerHTML=`<div><small>Tilbagebetalingstid</small><span class="big">${mo(base)}</span></div><div><small>Årlig nettogevinst, fuldt indfaset</small><span class="big">${mio((gross(c)-c.n*c.drift)/1000)}</span></div>`;
+  const T=PAR.map(p=>{const up=payback({...c,[p[0]]:c[p[0]]*1.25}),dn=payback({...c,[p[0]]:c[p[0]]*.75});return[p[1],up,dn]}).map(t=>[...t,Math.abs(Math.min(t[1],120)-Math.min(t[2],120))]).sort((a,b)=>b[3]-a[3]);
+  const vals=T.flatMap(t=>[t[1],t[2]]).filter(isFinite).concat([base]);const lo=0,hi=Math.min(Math.max(...vals)*1.1,120);
+  $('torn').innerHTML=T.map(t=>`<div><span>${esc(t[0])}</span><svg data-u="${t[1]}" data-d="${t[2]}"></svg></div>`).join('');
+  document.querySelectorAll('#torn svg').forEach(svg=>{const w=svg.clientWidth||400,sx=v=>4+Math.min(v,hi)/hi*(w-8);svg.setAttribute('viewBox',`0 0 ${w} 30`);
+    const u=+svg.dataset.u,d=+svg.dataset.d;const seg=(v,col)=>{const a=Math.min(sx(v),sx(base)),b=Math.max(sx(v),sx(base));return `<rect x="${a}" y="5" width="${Math.max(b-a,1)}" height="20" fill="${col}"/>`};
+    svg.innerHTML=seg(d,'var(--grey)')+seg(u,'var(--ink)')+`<line x1="${sx(base)}" x2="${sx(base)}" y1="0" y2="30" stroke="var(--neg)" stroke-width="3"/>`});
+  press('[data-sc]',document.querySelector(`[data-sc="${scK}"]`))}
+document.querySelectorAll('[data-sc]').forEach(b=>b.onclick=()=>{scK=b.dataset.sc;fs()});
+
+/* 4 business case */
+let bcAll=false;
+function bc(){const c={...C0,n:+$('bcN').value,min:+$('bcM').value,re:bcAll?1:.6};$('bcNv').textContent=c.n;$('bcMv').textContent=c.min+' min.';
+  const net=gross(c)-c.n*c.drift,pb=payback(c);
+  $('bcKp').innerHTML=`<div><small>Investering første år</small><span class="big">${mio(invest(c)/1000)}</span></div><div><small>Årlig nettogevinst, fuldt indfaset</small><span class="big">${net<0?'−':''}${mio(Math.abs(net)/1000)}</span></div><div><small>Tilbagebetalingstid</small><span class="big">${mo(pb)}</span></div>`;
+  press('#bcK,#bcA',bcAll?$('bcA'):$('bcK'))}
+$('bcK').onclick=()=>{bcAll=false;bc()};$('bcA').onclick=()=>{bcAll=true;bc()};$('bcN').addEventListener('input',bc);$('bcM').addEventListener('input',bc);
+
+/* 5 benchmarking */
+let bmF='all';const s5={sel:null};
+function bm(){const S=sub(bmF);const xs=S.map(k=>DR[k[9]][1]/1000),ys=S.map(k=>DR[k[9]][0]/1000);const[A,B]=fitL(xs,ys);const r=corr(xs,ys);
+  const P=S.map((k,i)=>({x:xs[i],y:ys[i],n:k[0],hl:k[9]===167}));
+  scatter($('bm'),P,{xr:[66,100],yr:[60,124],xl:'Udgiftsbehov, 1.000 kr. pr. indb.',yl:'Nettodriftsudgift, 1.000 kr. pr. indb.',line:[A,B],sel:s5.sel,L:44});
+  const res=S.map((k,i)=>ys[i]-(A+B*xs[i]));const hi=S.findIndex(k=>k[9]===167);
+  const rk=a=>[...a.keys()].sort((p,q)=>a[q]-a[p]).indexOf(hi)+1;
+  $('bmK').innerHTML=`<div><small>Sammenhæng (r)</small><span class="big">${sgn(r)}</span></div><div><small>Hvidovre: forbrug over/under forventet</small><span class="big">${res[hi]>=0?'+':'−'}${fmt(Math.abs(res[hi])*1000)} kr.</span></div><div><small>Hvidovres placering, rå udgift → korrigeret</small><span class="big">${rk(ys)} → ${rk(res)}</span><small>ud af ${S.length}, 1 = højest</small></div>`;
+  $('bmP').textContent=s5.sel!=null?`${S[s5.sel][0]}: udgift ${fmt(ys[s5.sel]*1000)} kr., udgiftsbehov ${fmt(xs[s5.sel]*1000)} kr. pr. indbygger. ${res[s5.sel]>=0?'Over':'Under'} forventet med ${fmt(Math.abs(res[s5.sel])*1000)} kr.`:'Tryk på en prik for at se kommunen.'}
+pickable($('bm'),s5,()=>bm());
+document.querySelectorAll('[data-g]').forEach(b=>b.onclick=()=>{bmF=b.dataset.g;s5.sel=null;press('[data-g]',b);bm()});
+
+/* 6 enhed */
+const enCost=n=>1500+Math.ceil(n/22)*1600+n*10;
+function en(){const n=+$('enN').value;$('enNv').textContent=n;const tot=enCost(n),avg=tot/n,mar=enCost(n+1)-tot;
+  $('enK').innerHTML=`<div><small>Antal stuer</small><span class="big">${Math.ceil(n/22)}</span></div><div><small>Gennemsnit pr. barn</small><span class="big">${fmt(avg)}.000</span></div><div><small>Ét barn mere koster</small><span class="big">${fmt(mar)}.000</span></div>`;
+  const svg=$('enC');const xs=[];for(let i=22;i<=132;i++)xs.push(i);
+  const o={x0:22,x1:132,y0:0,y1:220,xl:'Antal børn',yl:'Kr. pr. barn (1.000)',h:260};const f=frame(svg,o);let s=f.s;
+  s+=`<polyline fill="none" stroke="${INK}" stroke-width="3" points="${xs.map(i=>f.sx(i)+','+f.sy(Math.min(enCost(i)/i,220))).join(' ')}"/>`;
+  [22,44,66,88,110].forEach(i=>{s+=`<circle cx="${f.sx(i+1)}" cy="${f.sy(Math.min(enCost(i+1)/(i+1),220))}" r="4" fill="var(--neg)"/>`});
+  s+=`<line x1="${f.sx(n)}" x2="${f.sx(n)}" y1="${f.T}" y2="${f.h-f.B}" stroke="${BLUE}" stroke-width="2" stroke-dasharray="5 4"/><circle cx="${f.sx(n)}" cy="${f.sy(avg)}" r="7" fill="${BLUE}"/>`;
+  svg.innerHTML=s}
+$('enN').addEventListener('input',en);document.querySelectorAll('[data-en]').forEach(b=>b.onclick=()=>{$('enN').value=b.dataset.en;en()});
+
+/* 7 break-even */
+let beLt=5;
+function be(){const re=+$('beR').value/100;$('beRv').textContent=fmt(re*100)+' %';const c={...C0,re};
+  const need=(invest(c)/beLt+c.n*c.drift)/(c.n*365/60*c.tp*re);
+  $('beK').innerHTML=`<div><small>Mindst sparet tid pr. borger pr. dag</small><span class="big">${fmt(need,1)} min.</span></div><div><small>Forventet i eksemplet</small><span class="big">15 min.</span></div>`;
+  barRows($('beB'),[['Break-even',need,'neg'],['Forventet',15,'acc']],30,v=>fmt(v,1)+' min.');
+  press('[data-lt]',document.querySelector(`[data-lt="${beLt}"]`))}
+$('beR').addEventListener('input',be);document.querySelectorAll('[data-lt]').forEach(b=>b.onclick=()=>{beLt=+b.dataset.lt;be()});
+
+/* 8 effekt */
+const EI=[8.0,8.2,8.1,7.0,6.6,6.5],EK=[8.3,8.2,8.4,7.8,7.6,7.5];let efD=false;
+function ef(){const svg=$('efC');const o={x0:-.3,x1:5.3,y0:5.5,y1:9,xl:'',yl:'Sygefravær, %',fx:()=>'',fy:v=>fmt(v,1),h:280};const f=frame(svg,o);let s=f.s;
+  s+=`<line x1="${f.sx(2.5)}" x2="${f.sx(2.5)}" y1="${f.T}" y2="${f.h-f.B}" stroke="${INK}" stroke-dasharray="4 4"/><text x="${f.sx(1)}" y="${f.h-f.B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">Før</text><text x="${f.sx(4)}" y="${f.h-f.B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">Efter indsatsen</text>`;
+  const ln=(v,c,t)=>`<polyline fill="none" stroke="${c}" stroke-width="3" points="${v.map((y,i)=>f.sx(i)+','+f.sy(y)).join(' ')}"/>`+v.map((y,i)=>`<circle cx="${f.sx(i)}" cy="${f.sy(y)}" r="5" fill="${c}"/>`).join('')+`<text x="${f.sx(5)}" y="${f.sy(v[5])-12}" text-anchor="end" font-size="14" font-weight="800" fill="${c}">${t}</text>`;
+  if(efD)s+=ln(EK,'var(--grey)','Sammenligning');s+=ln(EI,INK,'Med indsats');svg.innerHTML=s;
+  const av=a=>a.reduce((x,y)=>x+y,0)/a.length;const di=av(EI.slice(3))-av(EI.slice(0,3)),dk=av(EK.slice(3))-av(EK.slice(0,3));
+  $('efK').innerHTML=efD?`<div><small>Fald med indsats</small><span class="big">${fmt(di,1)}</span></div><div><small>Fald uden indsats</small><span class="big">${fmt(dk,1)}</span></div><div><small>Effekt af indsatsen</small><span class="big">${fmt(di-dk,1)}</span><small>procentpoint</small></div>`:`<div><small>Effekt ved før- og eftermåling</small><span class="big">${fmt(di,1)}</span><small>procentpoint. Men en del af faldet ville måske være sket alligevel.</small></div>`;
+  press('#efF,#efD',efD?$('efD'):$('efF'))}
+$('efF').onclick=()=>{efD=false;ef()};$('efD').onclick=()=>{efD=true;ef()};
+
+/* 9 nutidsværdi */
+let nvRest=true;
+function nv(){const r=+$('nvR').value/100;$('nvRv').textContent=fmt(r*100,1)+' %';const yrs=[0,1,2,3,4,5];
+  const buy=yrs.map(t=>t===0?-2800:t===5&&nvRest?800:0),lease=yrs.map(t=>t<5?-450:0);const df=t=>1/Math.pow(1+r,t);
+  const pv=a=>a.reduce((s,v,t)=>s+v*df(t),0);const pb=pv(buy),pl=pv(lease);
+  $('nvT').innerHTML=`<thead><tr><th>1.000 kr.</th>${yrs.map(t=>`<th>${2027+t}</th>`).join('')}</tr></thead><tbody><tr><td>Køb</td>${buy.map(v=>`<td>${v?fmt(v):''}</td>`).join('')}</tr><tr><td>Leasing</td>${lease.map(v=>`<td>${v?fmt(v):''}</td>`).join('')}</tr><tr><td class="mute">Værdi i dag af 1 kr.</td>${yrs.map(t=>`<td class="mute">${fmt(df(t),2)}</td>`).join('')}</tr></tbody>`;
+  const best=pb>pl?'Køb':'Leasing';
+  $('nvK').innerHTML=`<div><small>Nutidsværdi køb</small><span class="big">${mio(-pb)}</span></div><div><small>Nutidsværdi leasing</small><span class="big">${mio(-pl)}</span></div><div><small>Billigst</small><span class="big">${best}</span><small>${fmt(Math.abs(pb-pl))}.000 kr. billigere</small></div>`;
+  press('#nvRest1,#nvRest0',nvRest?$('nvRest1'):$('nvRest0'))}
+$('nvR').addEventListener('input',nv);$('nvRest1').onclick=()=>{nvRest=true;nv()};$('nvRest0').onclick=()=>{nvRest=false;nv()};
+
+/* 10 MCDA */
+const CR=['Økonomi','Demografisk behov','Kvalitet for borgerne','Lav risiko','Politisk prioritet'];
+const PJ=[['Ny daginstitution',[2,3,4,3,4]],['Renovering af svømmehal',[1,2,4,2,5]],['Velfærdsteknologi i ældreplejen',[5,5,3,3,2]]];
+const WP={lige:[3,3,3,3,3],oko:[5,3,1,4,1],borger:[1,3,5,2,4]};let W=[3,3,3,3,3];
+$('mcS').innerHTML=CR.map((c,i)=>`<label class="sl" for="mw${i}">${c} <span id="mwv${i}"></span></label><input type="range" id="mw${i}" min="0" max="5" step="1" value="3">`).join('');
+function mc(){CR.forEach((c,i)=>{$('mw'+i).value=W[i];$('mwv'+i).textContent='vægt '+W[i]});const sw=W.reduce((a,b)=>a+b,0)||1;
+  const S=PJ.map(p=>[p[0],p[1].reduce((s,v,i)=>s+v*W[i],0)/sw]).sort((a,b)=>b[1]-a[1]);
+  $('mcB').innerHTML=S.map((p,i)=>`<div class="bar" style="grid-template-columns:minmax(0,1fr) 4em"><div><div style="font-weight:700">${i+1}. ${esc(p[0])}</div><div class="t"><div class="f ${i===0?'acc':''}" style="left:0;width:${p[1]/5*100}%"></div></div></div><b>${fmt(p[1],1)}</b></div>`).join('')}
+CR.forEach((c,i)=>$('mw'+i).addEventListener('input',e=>{W[i]=+e.target.value;mc()}));
+document.querySelectorAll('[data-w]').forEach(b=>b.onclick=()=>{W=[...WP[b.dataset.w]];mc()});
+
+function allOk(){mp();bk();fs();bc();bm();en();be();ef();nv();mc()}
+
+/* router */
+let cur='';const DRAW={forside:()=>{},statistik:()=>allSt(),oekonomi:()=>allOk(),styring:()=>allSy(),prognose:()=>allFr()};const TAB={forside:'tabHo',statistik:'tabSt',oekonomi:'tabOk',styring:'tabSy',prognose:'tabFr'};
+function route(){const h=decodeURIComponent(location.hash.slice(1));const el=h&&document.getElementById(h);
+  const main=el?(el.matches('[data-main]')?el:el.closest('[data-main]')):null;const id=main?main.id:'forside';
+  document.querySelectorAll('[data-main]').forEach(m=>m.hidden=m.id!==id);
+  Object.entries(TAB).forEach(([k,t])=>{if(k===id)$(t).setAttribute('aria-current','page');else $(t).removeAttribute('aria-current')});
+  if(id!==cur){cur=id;DRAW[id]();if(!el||el===main)window.scrollTo(0,0)}
+  if(el&&el!==main)el.scrollIntoView()}
+
+/* ===== Del 3: styring ===== */
+const G3=[['Hvorfor rammer vi ved siden af?','1. Afvigelsesanalyse','afvigelse'],['Hvor ender året?','2. Forbrugsprognose','forbrug'],['Hvordan kommer vi fra A til B?','3. Budgetbro','bro'],['Er det reelt blevet dyrere?','4. Faste priser','faste'],['Hvor kan det gå galt?','5. Risikovurdering','risiko'],['Hvornår skal det lyse rødt?','6. KPI og styringsmål','kpi']];
+const G4=[['Hvad er én krone mere værd?','1. Marginaleffekter','marginal'],['Hvad er en ny borger værd?','2. Tilflytterøkonomi','tilflytter'],['Hvad vælger vi, når vi ikke ved det?','3. Beslutning under usikkerhed','usikkerhed'],['Hvor mange børn får vi?','4. Befolkningsprognose','kohorte'],['Hvor godt ramte prognosen?','5. Prognosers træfsikkerhed','traef'],['Hvad er der i kassen?','6. Likviditetsprognose','likviditet']];
+const gl=G=>G.map(g=>`<a href="#${g[2]}"><b>${esc(g[0])}</b><span>${esc(g[1])}</span></a>`).join('');
+$('guide3').innerHTML=gl(G3);$('guide4').innerHTML=gl(G4);
+const m1=v=>(v<0?'−':'+')+fmt(Math.abs(v)/1e6,1)+' mio.';
+const RED='var(--neg)';
+
+/* 3.1 afvigelse */
+let avLate=false;
+function av(){const T=+$('avT').value,P=+$('avP').value;$('avTv').textContent=fmt(T);$('avPv').textContent=fmt(P)+' kr.';
+  const B=52000*450,me=(T-52000)*450,pe=(P-450)*T,ti=avLate?-T*P/12:0,reg=T*P+ti,tot=reg-B;
+  $('avK').innerHTML=`<div><small>Budget</small><span class="big">${fmt(B/1e6,1)}</span></div><div><small>Bogført forbrug</small><span class="big">${fmt(reg/1e6,1)}</span></div><div><small>Afvigelse</small><span class="big">${m1(tot)}</span></div>`;
+  const rows=[['Mængde',me],['Pris',pe],['Tidsforskydning',ti],['I alt',tot]].map(r=>[r[0],r[1],r[0]==='I alt'?'acc':r[1]>0?'neg':'pos']);
+  barRows($('avB'),rows,Math.max(...rows.map(r=>Math.abs(r[1])),1),m1);
+  press('#avNo,#avLate',avLate?$('avLate'):$('avNo'))}
+$('avT').addEventListener('input',av);$('avP').addEventListener('input',av);$('avNo').onclick=()=>{avLate=false;av()};$('avLate').onclick=()=>{avLate=true;av()};
+
+/* 3.2 forbrugsprognose */
+const WM=[1.25,.95,1,.98,1.12,1,.78,.9,.98,1,.98,1.06],MN=['januar','februar','marts','april','maj','juni','juli','august','september','oktober','november','december'];
+function fp(){const m=+$('fpM').value;$('fpMv').textContent=MN[m-1];const act=WM.map(w=>10*w*1.03);
+  const cum=[];act.reduce((s,v,i)=>(cum[i]=s+v),0);const S=cum[m-1],naive=S/m*12,sw=WM.slice(0,m).reduce((a,b)=>a+b,0),seas=S*12/sw,real=cum[11];
+  const svg=$('fpC');const o={x0:0,x1:12,y0:0,y1:140,xl:'Måned',yl:'Akkumuleret forbrug, mio. kr.',fx:v=>v?String(v):'',h:300};const f=frame(svg,o);let s=f.s;
+  s+=`<line x1="${f.sx(0)}" x2="${f.sx(12)}" y1="${f.sy(120)}" y2="${f.sy(120)}" stroke="${MUTE}" stroke-dasharray="6 4"/><text x="${f.sx(.3)}" y="${f.sy(120)-6}" font-size="13" fill="${MUTE}">Budget 120</text>`;
+  const pts=[[0,0]].concat(cum.slice(0,m).map((v,i)=>[i+1,v]));
+  s+=`<polyline fill="none" stroke="${INK}" stroke-width="4" points="${pts.map(p=>f.sx(p[0])+','+f.sy(p[1])).join(' ')}"/>`;
+  s+=`<line x1="${f.sx(m)}" y1="${f.sy(S)}" x2="${f.sx(12)}" y2="${f.sy(naive)}" stroke="${RED}" stroke-width="3" stroke-dasharray="6 5"/>`;
+  const sp=[[m,S]];let c=S;for(let i=m;i<12;i++){c+=WM[i]*seas/12;sp.push([i+1,c])}
+  s+=`<polyline fill="none" stroke="${BLUE}" stroke-width="3" stroke-dasharray="2 5" stroke-linecap="round" points="${sp.map(p=>f.sx(p[0])+','+f.sy(p[1])).join(' ')}"/>`;
+  s+=`<text x="${f.sx(12)-4}" y="${f.sy(naive)+(naive<seas?16:-8)}" text-anchor="end" font-size="13" font-weight="800" fill="${RED}">Naiv</text><text x="${f.sx(12)-4}" y="${f.sy(seas)+(naive<seas?-8:16)}" text-anchor="end" font-size="13" font-weight="800" fill="${BLUE}">Sæsonkorrigeret</text>`;
+  svg.innerHTML=s;
+  $('fpK').innerHTML=`<div><small>Naiv prognose</small><span class="big" style="color:${RED}">${fmt(naive,1)}</span></div><div><small>Sæsonkorrigeret</small><span class="big" style="color:${BLUE}">${fmt(seas,1)}</span></div><div><small>Det faktiske resultat (kendes først i januar)</small><span class="big">${fmt(real,1)}</span></div>`}
+$('fpM').addEventListener('input',fp);
+
+/* 3.3 budgetbro */
+let brNo=false;
+function br(){const B=D3.BR;let items=B.items.map(i=>[i[0],i[1]/1000]);if(brNo)items=items.filter(i=>!i[0].includes('statsgaranti'));
+  const start=B.t6/1000;let cum=start;const rows=[['2026 i alt',0,start,'tot']];items.forEach(i=>{rows.push([i[0],cum,cum+i[1],i[1]<0?'neg':'pos',i[1]]);cum+=i[1]});rows.push([brNo?'2027 uden statsgaranti-tilskud':'2027 i alt',0,cum,'tot']);
+  const lo=800,hi=1260;
+  $('brW').innerHTML=rows.map(r=>{const a=Math.max(Math.min(r[1],r[2]),lo),b=Math.max(r[1],r[2]);const L=(a-lo)/(hi-lo)*100,W=Math.max((b-a)/(hi-lo)*100,.6);
+    const col=r[3]==='tot'?'var(--ink)':r[3]==='neg'?RED:'var(--acc)';const val=r[3]==='tot'?fmt(r[2],1):(r[4]<0?'−':'+')+fmt(Math.abs(r[4]),1);
+    return `<div class="bar" style="grid-template-columns:minmax(0,9.5em) minmax(0,1fr) 4.5em"><span style="font-size:14px;line-height:1.2">${esc(r[0])}</span><div class="t" style="background:transparent;border-bottom:1px solid var(--con)"><div class="f" style="left:${L}%;width:${W}%;background:${col}"></div></div><b>${val}</b></div>`}).join('')+
+    `<p class="small mute" style="margin:6px 0 0">Aksen starter ved 800 mio. kr., så ændringerne kan ses.</p>`;
+  press('#brAll,#brNo',brNo?$('brNo'):$('brAll'))}
+$('brAll').onclick=()=>{brNo=false;br()};$('brNo').onclick=()=>{brNo=true;br()};
+
+/* 3.4 faste priser */
+let fsA=false,fsM='L';
+function fs2(){const U=fsA?D3.EC2.ald:D3.EC2.dag,N=fsA?D3.EC2.k80:D3.EC2.k05;const ys=['2019','2020','2021','2022','2023','2024','2025'];
+  const v=ys.map(y=>fsM==='L'?U[y]/1000:fsM==='F'?U[y]*D3.PL[y]/1000:U[y]*D3.PL[y]/N[y]);
+  const svg=$('fsC'),w=svg.clientWidth||600;const mx=Math.max(...v)*1.15;
+  const o={x0:-.6,x1:6.6,y0:0,y1:mx,xl:'',yl:fsM==='P'?'1.000 kr. pr. person':'Mio. kr.',fx:()=>'',h:280};const f=frame(svg,o);let s=f.s;const bw=Math.min(56,(w-80)/9);
+  v.forEach((x,i)=>{s+=`<rect x="${f.sx(i)-bw/2}" y="${f.sy(x)}" width="${bw}" height="${f.sy(0)-f.sy(x)}" fill="${i===6?'var(--acc)':INK}"/><text x="${f.sx(i)}" y="${f.sy(x)-6}" text-anchor="middle" font-size="13" font-weight="700" fill="${INK}">${fmt(x)}</text><text x="${f.sx(i)}" y="${f.h-f.B+20}" text-anchor="middle" font-size="13" fill="${MUTE}">${ys[i]}</text>`});
+  svg.innerHTML=s;const ch=(v[6]/v[0]-1)*100;
+  $('fsT').textContent=`Ændring 2019–2025: ${ch>=0?'+':'−'}${fmt(Math.abs(ch),1)} %. `+(fsM==='L'?'I løbende priser ser alt ud til at stige.':fsM==='F'?'Nu er pris- og lønudviklingen taget ud.':(ch<0?'Pr. person er det faktisk blevet billigere.':'Pr. person er stigningen beskeden.'));
+  press('#fpD,#fpA',fsA?$('fpA'):$('fpD'));press('#fpL,#fpF,#fpP',$({L:'fpL',F:'fpF',P:'fpP'}[fsM]))}
+$('fpD').onclick=()=>{fsA=false;fs2()};$('fpA').onclick=()=>{fsA=true;fs2()};$('fpL').onclick=()=>{fsM='L';fs2()};$('fpF').onclick=()=>{fsM='F';fs2()};$('fpP').onclick=()=>{fsM='P';fs2()};
+
+/* 3.5 risiko */
+const RK=[['Specialundervisning',[.78,.1],[.6,.32]],['Udsatte børn',[.74,.24],[.5,.42]],['Ældrepleje',[.6,.46],[.42,.56]],['Overførsler',[.42,.2],[.42,.26]],['Byggeprojekt',[.34,.6],[.16,.7]],['Energipriser',[.2,.76],[.13,.76]],['Nyt IT-system',[.62,.86],[.38,.92]]];let rkE=false;
+function rk(){const cells=[];for(let r=0;r<3;r++){cells.push(`<div class="lab">${['Stor','Mellem','Lille'][r]}</div>`);for(let c=0;c<3;c++){const sc=(2-r)+c;cells.push(`<div class="c" style="background:${sc>=3?'color-mix(in srgb,var(--neg) 38%,transparent)':sc===2?'color-mix(in srgb,var(--warn) 45%,transparent)':'var(--con)'}"></div>`)}}
+  cells.push('<div></div>',...['Lav','Middel','Høj'].map(t=>`<div class="lab">${t}</div>`));
+  $('mx').innerHTML=cells.join('')+RK.map(k=>{const p=rkE?k[2]:k[1];return `<div class="dot" style="left:calc(2.2em + 3px + ${p[0]} * (100% - 2.2em - 3px));top:${p[1]*282}px">${esc(k[0])}</div>`}).join('');
+  press('#rkF,#rkE',rkE?$('rkE'):$('rkF'))}
+$('rkF').onclick=()=>{rkE=false;rk()};$('rkE').onclick=()=>{rkE=true;rk()};
+
+/* 3.6 KPI */
+const KP=[['Specialundervisning',4.8],['Udsatte børn',3.2],['Ældrepleje',1.6],['Vej og park',.9],['Beskæftigelse',.4],['Dagtilbud',-.8],['Administration',-1.5],['Anlæg',-2.6]];let kpY=true;
+function kp(){const g=+$('kpG').value;$('kpGv').textContent=fmt(g,1)+' %';let red=0;
+  $('kpB').innerHTML=KP.map(k=>{const a=Math.abs(k[1]);const c=a>g?'r':(kpY&&a>g/2?'y':'');if(c==='r')red++;return `<div class="${c}">${esc(k[0])}<b>${k[1]>0?'+':'−'}${fmt(Math.abs(k[1]),1)} %</b><small>${c==='r'?'Rød':c==='y'?'Gul':'Grøn'}</small></div>`}).join('');
+  $('kpT').textContent=red>=6?`${red} af 8 lyser rødt. Tillykke, I har bygget et juletræ. Når alt er rødt, reagerer ingen.`:red===0?'Alt er grønt. Hyggeligt, men er grænsen for høj til, at nogen opdager noget?':`${red} af 8 lyser rødt. Det er overskueligt at handle på.`;
+  press('#kpY1,#kpY0',kpY?$('kpY1'):$('kpY0'))}
+$('kpG').addEventListener('input',kp);$('kpY1').onclick=()=>{kpY=true;kp()};$('kpY0').onclick=()=>{kpY=false;kp()};
+
+function allSy(){av();fp();br();fs2();rk();kp()}
+
+/* ===== Del 4 ===== */
+const PA=D3.PAR;
+/* 4.1 marginal */
+let mgSk=25.4;
+function mg(){const b=+$('mgB').value;$('mgBv').textContent=fmt(b)+' mio. kr.';const sk=b*mgSk/100,ud=b*.75*PA.t,keep=sk-ud;
+  const svg=$('mgC'),w=svg.clientWidth||600,h=150;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);svg.setAttribute('height',h);
+  const sx=v=>10+v/sk*(w-20);
+  svg.innerHTML=`<text x="10" y="18" font-size="14" font-weight="800" fill="${INK}">Den ekstra skat: ${fmt(sk,1)} mio. kr.</text><rect x="${sx(0)}" y="30" width="${sx(keep)-10}" height="54" fill="var(--acc)"/><rect x="${sx(keep)}" y="30" width="${sx(sk)-sx(keep)}" height="54" fill="${GREY}"/>`+
+   `<text x="${sx(keep/2)}" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="var(--onacc)">${keep/sk>.18?'Kommunen':''}</text><text x="${(sx(keep)+sx(sk))/2}" y="62" text-anchor="middle" font-size="14" font-weight="800" fill="var(--onacc)">Udligning</text>`+
+   `<text x="10" y="112" font-size="14" fill="${INK}">Kommunen beholder ${fmt(keep,1)} mio. kr. (${fmt(keep/sk*100,0)} %)</text><text x="10" y="134" font-size="14" fill="${MUTE}">Udlignes: ${fmt(ud,1)} mio. kr.</text>`;
+  $('mgK').innerHTML=`<div><small>Af hver ekstra krone i skattegrundlag beholder kommunen</small><span class="big">${fmt((mgSk/100-.75*PA.t)*100,1)} øre</span></div><div><small>Hæver Hvidovre selv skatten 1 point, giver det ca.</small><span class="big">124 mio.</span><small>Egen skattestigning udlignes stort set ikke. Til gengæld kan staten modregne skattestigninger.</small></div>`;
+  press('[data-sk]',document.querySelector(`[data-sk="${mgSk}"]`))}
+$('mgB').addEventListener('input',mg);document.querySelectorAll('[data-sk]').forEach(b=>b.onclick=()=>{mgSk=+b.dataset.sk;mg()});
+
+/* 4.2 tilflytter */
+const TT=[['Børnefamilie','To voksne på 35–39 år og to børn på 2 og 8 år',[[6,420000],[6,380000],[0,0],[1,0]]],['Single med godt job','32 år, høj indkomst',[[5,600000]]],['Studerende','22 år på SU og studiejob',[[3,110000]]],['Pensionistpar','To pensionister på 70 år',[[12,230000],[12,210000]]],['Ældre over 85','Én borger på 87 år',[[14,190000]]]];let tfK=0,tfU=true;
+$('tfTypes').innerHTML=TT.map((t,i)=>`<button data-tf="${i}" aria-pressed="${i===0}">${esc(t[0])}</button>`).join('');
+const kr=v=>(v<0?'−':'+')+fmt(Math.abs(Math.round(v/100)*100))+' kr.';
+function tf(){const f=+$('tfI').value/100;$('tfIv').textContent=fmt(f*100)+' %';const t=TT[tfK];let sk=0,ub=0,uu=0,bl=0,ex=0;
+  t[2].forEach(([a,inc])=>{const I=inc*f,e=D3.EA[a];sk+=PA.sk*I;if(tfU){ub+=-.75*PA.t*(I-PA.Yg);uu+=.93*(e-PA.Pg)}bl+=PA.blok;ex+=-e});
+  const net=sk+ub+uu+bl+ex;$('tfD').textContent=t[1]+'.';
+  const rows=[['Skat',sk],['Udligning af skattegrundlag',ub],['Udligning af udgiftsbehov',uu],['Bloktilskud',bl],['Kommunale udgifter',ex],['Netto for kommunen',net,'acc']];
+  barRows($('tfB'),rows,Math.max(...rows.map(r=>Math.abs(r[1]))),kr);
+  press('[data-tf]',document.querySelector(`[data-tf="${tfK}"]`));press('#tfU1,#tfU0',tfU?$('tfU1'):$('tfU0'))}
+document.querySelectorAll('[data-tf]').forEach(b=>b.onclick=()=>{tfK=+b.dataset.tf;tf()});$('tfI').addEventListener('input',tf);$('tfU1').onclick=()=>{tfU=true;tf()};$('tfU0').onclick=()=>{tfU=false;tf()};
+
+/* 4.3 usikkerhed */
+let ubR=50;
+function ub(){const p=+$('ubP').value/100,G=+$('ubG').value,T=+$('ubT').value;$('ubPv').textContent=fmt(p*100)+' %';$('ubGv').textContent=fmt(G)+' mio.';$('ubTv').textContent=fmt(T)+' mio.';
+  const ev=p*G-(1-p)*T,be=T/(G+T);
+  $('ubK').innerHTML=`<div><small>Forventet værdi af selvbudgettering</small><span class="big">${ev>=0?'+':'−'}${fmt(Math.abs(ev),1)} mio.</span></div><div><small>Værste udfald</small><span class="big">−${fmt(T)} mio.</span></div><div><small>Sandsynlighed, der skal til for at gå i nul</small><span class="big">${fmt(be*100)} %</span></div>`;
+  $('ubV').textContent=ev<=0?'Analysen tyder på, at statsgarantien er det bedste valg: Selvbudgettering giver ikke en forventet gevinst.':T>ubR?'Selvbudgettering giver en forventet gevinst, men kassen kan ikke tåle det værste udfald. Statsgarantien bør overvejes.':'Selvbudgettering giver en forventet gevinst, og kassen kan tåle det værste udfald. Selvbudgettering kan overvejes.';
+  press('[data-rb]',document.querySelector(`[data-rb="${ubR}"]`))}
+['ubP','ubG','ubT'].forEach(id=>$(id).addEventListener('input',ub));document.querySelectorAll('[data-rb]').forEach(b=>b.onclick=()=>{ubR=+b.dataset.rb;ub()});
+
+/* 4.4 kohorte */
+let koM=1;const RA=[0,1,2,3,4].map(a=>{const r=D3.KO.R[a];return r.reduce((x,y)=>x+y,0)/r.length});const DST05={2027:3522,2028:3450,2029:3480,2030:3501};
+function ko(){const B=+$('koB').value;$('koBv').textContent=fmt(B);let c=D3.KO.A['2026'].slice();const rows=[];
+  for(let y=2027;y<=2030;y++){const n=[B];for(let a=0;a<5;a++)n.push(c[a]*(1+(RA[a]-1)*koM));c=n;const t=c.reduce((s,v)=>s+v,0);rows.push([y,c[0]+c[1]+c[2],c[3]+c[4]+c[5],t,DST05[y]])}
+  $('koT').innerHTML=`<thead><tr><th>År</th><th>0–2 år</th><th>3–5 år</th><th>0–5 i alt</th><th>Danmarks Statistik</th></tr></thead><tbody><tr><td>2026 (faktisk)</td><td>${fmt(D3.KO.A['2026'].slice(0,3).reduce((a,b)=>a+b,0))}</td><td>${fmt(D3.KO.A['2026'].slice(3).reduce((a,b)=>a+b,0))}</td><td>${fmt(D3.KO.A['2026'].reduce((a,b)=>a+b,0))}</td><td>3.550</td></tr>`+rows.map(r=>`<tr><td>${r[0]}</td><td>${fmt(r[1])}</td><td>${fmt(r[2])}</td><td><b>${fmt(r[3])}</b></td><td>${fmt(r[4])}</td></tr>`).join('')+'</tbody>';
+  press('[data-ko]',document.querySelector(`[data-ko="${koM}"]`))}
+$('koB').addEventListener('input',ko);document.querySelectorAll('[data-ko]').forEach(b=>b.onclick=()=>{koM=+b.dataset.ko;ko()});
+
+/* 4.5 træfsikkerhed */
+let trF='all';
+function tr(){const P=D3.PR,A=D3.ACT;const keep=y=>trF==='all'||(trF==='old'?y<=2019:y>=2022);
+  const svg=$('trC');const o={x0:2016,x1:2032,y0:52000,y1:57000,xl:'',yl:'Indbyggere',fx:v=>String(v),L:60,h:320};const f=frame(svg,o);let s=f.s;
+  Object.keys(P).forEach(k=>{if(!keep(+k))return;const pts=Object.entries(P[k]).map(([y,v])=>f.sx(+y)+','+f.sy(v)).join(' ');s+=`<polyline fill="none" stroke="${+k<=2019?RED:+k>=2022?BLUE:GREY}" stroke-width="1.8" stroke-opacity=".85" points="${pts}"/>`});
+  const ap=Object.entries(A).filter(([y])=>+y>=2016);s+=`<polyline fill="none" stroke="${INK}" stroke-width="5" points="${ap.map(([y,v])=>f.sx(+y)+','+f.sy(v)).join(' ')}"/><text x="${f.sx(2026)}" y="${f.sy(A[2026])+22}" text-anchor="end" font-size="14" font-weight="800" fill="${INK}">Faktisk</text>`;
+  svg.innerHTML=s;
+  const err=[1,2,3,4,5].map(h=>{const e=[];Object.keys(P).forEach(k=>{if(!keep(+k))return;const y=+k+h;if(A[y]&&P[k][y])e.push(Math.abs(P[k][y]/A[y]-1)*100)});return[h,e.length?e.reduce((a,b)=>a+b,0)/e.length:null]}).filter(x=>x[1]!=null);
+  $('trB').innerHTML=err.map(([h,v])=>`<div class="bar"><span>${h} år frem</span><div class="t"><div class="f acc" style="left:0;width:${Math.min(v/6*100,100)}%"></div></div><b>${fmt(v,1)} %</b></div>`).join('');
+  press('[data-tr]',document.querySelector(`[data-tr="${trF}"]`))}
+document.querySelectorAll('[data-tr]').forEach(b=>b.onclick=()=>{trF=b.dataset.tr;tr()});
+
+/* 4.6 likviditet */
+let lqS=0;
+function lq(){const Dd=+$('lqD').value,An=+$('lqA').value;$('lqDv').textContent=fmt(Dd)+' mio.';$('lqAv').textContent=fmt(An)+' mio.';let L=180;const rows=[];
+  for(let y=2027;y<=2030;y++){L+=Dd-An-30;if(lqS===1&&y===2028)L-=150;if(lqS===2&&y===2029)L-=60;rows.push([y,L])}
+  const lo=-300,hi=400,X=v=>(Math.max(lo,Math.min(hi,v))-lo)/(hi-lo)*100;
+  $('lqB').innerHTML=rows.map(([y,v])=>{const a=Math.min(X(0),X(v)),b=Math.max(X(0),X(v));return `<div class="bar"><span>${y}</span><div class="t"><div class="f ${v<0?'neg':v<110?'':'acc'}" style="left:${a}%;width:${b-a}%;${v>=0&&v<110?'background:'+GREY:''}"></div><div style="position:absolute;left:${X(0)}%;top:-3px;bottom:-3px;border-left:2px solid var(--ink)"></div><div style="position:absolute;left:${X(110)}%;top:-6px;bottom:-6px;border-left:4px solid var(--acc)"></div></div><b>${fmt(v)}</b></div>`}).join('');
+  const min=Math.min(...rows.map(r=>r[1]));
+  $('lqT').textContent=min<0?'Kassekreditreglen er brudt. Nu skal nogen ringe til økonomidirektøren, og det bliver ikke en hyggelig samtale.':min<110?'Inden for reglen, men under målsætningen. Råderummet er mindre, end det ser ud til.':'Kassen er robust i alle år. Pas på, at det ikke bliver en sovepude.';
+  press('#lqS0,#lqS1,#lqS2',$('lqS'+lqS))}
+['lqD','lqA'].forEach(id=>$(id).addEventListener('input',lq));[0,1,2].forEach(i=>$('lqS'+i).onclick=()=>{lqS=i;lq()});
+function cash(){const svg=$('cashDay'),w=svg.clientWidth||500,h=140;svg.setAttribute('viewBox',`0 0 ${w} ${h}`);const v=[];for(let d=0;d<365;d++){const md=d%30.4;v.push(140+90*Math.cos(md/30.4*2*Math.PI)+25*Math.sin(d/9)-d*.05)}
+  const mn=Math.min(...v),mx=Math.max(...v),sy=x=>h-14-(x-mn+20)/(mx-mn+40)*(h-28),sx=d=>4+d/364*(w-8),av=v.reduce((a,b)=>a+b,0)/v.length;
+  svg.innerHTML=`<polyline fill="none" stroke="${GREY}" stroke-width="1.5" points="${v.map((x,d)=>sx(d)+','+sy(x)).join(' ')}"/><line x1="4" x2="${w-4}" y1="${sy(av)}" y2="${sy(av)}" stroke="${INK}" stroke-width="3"/><text x="${w-6}" y="${sy(av)-8}" text-anchor="end" font-size="13" font-weight="800" fill="${INK}" paint-order="stroke" stroke="var(--con)" stroke-width="4">365-dages gennemsnit</text><text x="6" y="14" font-size="12" fill="${MUTE}">Saldoen dag for dag</text>`}
+function allFr(){mg();tf();ub();ko();tr();lq();cash()}
+
+const RT=document.documentElement;const ls=(k,v)=>{try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v)}catch(e){return null}};
+function skin(){const l=RT.dataset.skin==='light';$('skinBtn').textContent=l?'Mørkt tema':'Lyst tema';$('cbBtn').setAttribute('aria-pressed',RT.hasAttribute('data-cb'))}
+if(ls('vk-skin')==='light')RT.dataset.skin='light';if(ls('vk-cb')==='1')RT.dataset.cb='1';skin();
+$('skinBtn').onclick=()=>{if(RT.dataset.skin==='light')delete RT.dataset.skin;else RT.dataset.skin='light';ls('vk-skin',RT.dataset.skin||'dark');skin();DRAW[cur]()};
+$('cbBtn').onclick=()=>{if(RT.hasAttribute('data-cb'))RT.removeAttribute('data-cb');else RT.dataset.cb='1';ls('vk-cb',RT.hasAttribute('data-cb')?'1':'0');skin();DRAW[cur]()};
+window.addEventListener('hashchange',route);route();
+let lw=0;const ro=new ResizeObserver(()=>{const w=document.body.clientWidth;if(w!==lw){lw=w;DRAW[cur]()}});ro.observe(document.body);
+}
+</script>
+</body></html>
