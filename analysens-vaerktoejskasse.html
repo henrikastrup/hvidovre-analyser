@@ -11,12 +11,13 @@
 /* ====== DESIGNTOKENS: ret farverne her, så følger hele siden med ======
    --bg/--bg2/--panel: baggrunde · --ink/--mute: tekst · --con/--line: streger og spor
    --a1..--a4: farven for Del 1-4 · --y: Hvidovre-markering · --neg: merforbrug/advarsel
-   --warn: gul zone · --onacc: tekst oven på en farvet flade                         */
+   --warn: gul zone · --onacc: tekst oven på en farvet flade
+   Lyst tema og farveblind-tilstand har egne værdier i blokkene lige under                         */
 :root{color-scheme:dark;--bg:#111110;--bg2:#1b1b19;--panel:#232321;--ink:#f4f3ee;--mute:#a9a9a3;--con:#33332f;--con2:#1e1e1c;--line:#3a3a37;--bar:#000;--barink:#f4f3ee;
---a1:#ffe600;--a2:#8fd0ff;--a3:#ffb27a;--a4:#c3b4ff;--y:#ffe600;--neg:#e8553e;--onneg:#fff;--warn:#ffd23f;--blue:#7fb0ff;--grey:#8a8a84;--onacc:#111110;--acc:var(--a1)}
-:root[data-skin=light]{color-scheme:light;--bg:#fff;--bg2:#ecebe7;--panel:#e4e3de;--ink:#111110;--mute:#5c5c58;--con:#d8d8d4;--con2:#f1f0ec;--line:#cfcfca;--bar:#111110;--neg:#c8371e;--blue:#1f5fbf;--grey:#9a9a94}
+--a1:#ffe600;--a2:#8fd0ff;--a3:#ffb27a;--a4:#c3b4ff;--y:#ffe600;--neg:#e8553e;--onneg:#fff;--warn:#ffd23f;--blue:#7fb0ff;--grey:#8a8a84;--onacc:#111110;--onwarn:#111110;--acc:var(--a1)}
+:root[data-skin=light]{color-scheme:light;--bg:#fff;--bg2:#f1f0ec;--panel:#e8e7e2;--ink:#151514;--mute:#5c5c58;--con:#dcdbd6;--con2:#f6f5f1;--line:#d2d1cc;--bar:#151514;--a1:#d9480f;--a2:#1c7ed6;--a3:#7048e8;--a4:#0c8599;--y:#d9480f;--neg:#c92a2a;--warn:#f59f00;--blue:#1c7ed6;--grey:#a3a39e;--onacc:#fff}
 :root[data-cb]{--a1:#f0e442;--a2:#56b4e9;--a3:#cc79a7;--a4:#c3b4ff;--y:#f0e442;--neg:#d55e00;--warn:#f0e442;--blue:#56b4e9}
-:root[data-cb][data-skin=light]{--blue:#0072b2}
+:root[data-cb][data-skin=light]{--a1:#b35c00;--a2:#0072b2;--a3:#9e4a83;--a4:#00795b;--y:#b35c00;--neg:#d55e00;--warn:#f0e442;--blue:#0072b2}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Hanken Grotesk",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{line-height:1.05;margin:0 0 .5em;font-weight:800;letter-spacing:-.01em}h2{font-size:clamp(30px,5vw,46px)}h3{font-size:21px;line-height:1.2}
@@ -128,7 +129,7 @@ input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
 .parts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;background:var(--ink);border:4px solid var(--ink)}@media(max-width:760px){.parts{grid-template-columns:minmax(0,1fr)}}
 .part{padding:clamp(20px,3vw,32px);color:var(--onacc);display:flex;flex-direction:column;text-decoration:none}
 .part .n{font-size:64px;font-weight:800;line-height:.9}.part h3{font-size:clamp(24px,3vw,30px);margin:10px 0 4px}.part .q{font-weight:700;font-size:18px;margin-bottom:10px}
-.part p{margin:0 0 12px}.part ul{margin:0 0 16px;padding-left:1.1em;font-size:15px;line-height:1.5}.part .go{margin-top:auto;font-weight:800}.part:hover .go{text-decoration:underline}.part .sig{display:block;margin-top:14px;padding-top:10px;border-top:1px solid rgba(0,0,0,.25);font-size:14px}
+.part p{margin:0 0 12px}.part ul{margin:0 0 16px;padding-left:1.1em;font-size:15px;line-height:1.5}.part .go{margin-top:auto;font-weight:800}.part:hover .go{text-decoration:underline}.part .sig{display:block;margin-top:14px;padding-top:10px;border-top:1px solid color-mix(in srgb,currentColor 35%,transparent);font-size:14px}
 </style>
 <section id="dele">
   <div class="w">
@@ -251,7 +252,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
       <p class="joke">Hvis Gentofte flytter ind i et mødelokale, bliver alle i lokalet i gennemsnit rigere. Ingen har dog fået mere i lønningsposen.</p>
       <p><b>Spørgsmålet:</b> Hvordan ser en typisk kommune ud?</p>
       <p><b>Gennemsnittet</b> lægger alle tal sammen og deler dem ud ligeligt. <b>Medianen</b> er tallet i midten, hvis du stiller alle på række fra lavest til højest. Halvdelen ligger under, halvdelen over.</p>
-      <p>Diagrammet viser, hvor mange penge kommunerne kan opkræve skat af pr. indbygger (det kaldes <i>beskatningsgrundlaget</i>). Hver prik er én kommune. Hvidovre er gul.</p>
+      <p>Diagrammet viser, hvor mange penge kommunerne kan opkræve skat af pr. indbygger (det kaldes <i>beskatningsgrundlaget</i>). Hver prik er én kommune. Hvidovre er fremhævet med farve.</p>
       <div class="tip"><p><b>Husk:</b> Få meget store tal trækker gennemsnittet op, men medianen er ligeglad. Når nogle få er ekstreme, som indkomster, huspriser eller her de rigeste kommuner, er medianen tit et bedre bud på "det typiske".</p></div>
     </div>
     <div>
@@ -351,7 +352,7 @@ header h1{font-size:clamp(40px,7vw,68px)}
       </div>
     </div>
     <div class="rows" id="regs"></div>
-    <p class="small mute">Hver streg er en kommune (tusind kr. pr. indbygger). Den sorte firkant er regionens gennemsnit. Hvidovre er gul. Bemærk, at Hovedstaden spænder fra Ishøj til Gentofte.</p>
+    <p class="small mute">Hver streg er en kommune (tusind kr. pr. indbygger). Den fyldte firkant er regionens gennemsnit. Hvidovre er fremhævet med farve. Bemærk, at Hovedstaden spænder fra Ishøj til Gentofte.</p>
   </div>
 </section>
 
@@ -541,7 +542,7 @@ label.sl{display:block;font-weight:700;margin-top:8px}label.sl span{float:right;
       <div class="kpis" id="scK"></div>
       <h3>Hvad betyder hver forudsætning for tilbagebetalingstiden?</h3>
       <div class="torn" id="torn"></div>
-      <p class="small mute">Hver forudsætning ændres 25 % op og ned, mens de andre holdes fast på scenariets værdier. Den lodrette streg er scenariets tilbagebetalingstid. Mørk: forudsætningen stiger 25 %. Lys: den falder 25 %.</p>
+      <p class="small mute">Hver forudsætning ændres 25 % op og ned, mens de andre holdes fast på scenariets værdier. Den lodrette streg er scenariets tilbagebetalingstid. Fuld farve: forudsætningen stiger 25 %. Grå: den falder 25 %.</p>
     </div>
   </div>
 </section>
@@ -719,7 +720,7 @@ label.sl{display:block;font-weight:700;margin-top:8px}label.sl span{float:right;
       <div class="seg" role="group" aria-label="Tidsforskydning"><button id="avNo" aria-pressed="true">Alle regninger er betalt</button><button id="avLate" aria-pressed="false">December-fakturaen er ikke kommet</button></div>
       <div class="kpis" id="avK"></div>
       <div class="bars" id="avB"></div>
-      <p class="small mute">Mio. kr. Rød = merforbrug, sort = mindreforbrug i forhold til budgettet.</p>
+      <p class="small mute">Mio. kr. Rød = merforbrug, neutral farve = mindreforbrug i forhold til budgettet.</p>
     </div>
   </div>
 </section>
@@ -816,7 +817,7 @@ label.sl{display:block;font-weight:700;margin-top:8px}label.sl span{float:right;
     </div>
   </div>
 </section>
-<style>.kpib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kpib div{padding:12px;border:2px solid var(--ink);font-size:15px;line-height:1.3;background:var(--bg)}.kpib b{display:block;font-size:22px}.kpib .r{background:var(--neg);color:var(--onneg);border-color:var(--neg)}.kpib .y{background:var(--warn);color:var(--onacc);border-color:var(--warn)}.kpib small{display:block;font-size:13px;opacity:.85}</style>
+<style>.kpib{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}.kpib div{padding:12px;border:2px solid var(--ink);font-size:15px;line-height:1.3;background:var(--bg)}.kpib b{display:block;font-size:22px}.kpib .r{background:var(--neg);color:var(--onneg);border-color:var(--neg)}.kpib .y{background:var(--warn);color:var(--onwarn);border-color:var(--warn)}.kpib small{display:block;font-size:13px;opacity:.85}</style>
 </main>
 
 
