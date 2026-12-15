@@ -805,9 +805,9 @@
     }
   },
   "analyse": {
-    "overskrift": "Ugentlig indvandringsanalyse — 2026-12-15",
-    "periode4uAnalyse": "AI-analyse ikke tilgængelig ved denne kørsel.",
-    "ytdAnalyse": "AI-analyse ikke tilgængelig ved denne kørsel.",
-    "trendAnalyse": "AI-analyse ikke tilgængelig ved denne kørsel."
+    "overskrift": "Fald i indvandring til 11 personer i uge 45–48 2026 præget af Ukraine",
+    "periode4uAnalyse": "I de seneste 4 uger (uge 45–48, 2026) ankom der i alt 11 personer til Hvidovre Kommune. Det er et markant fald i forhold til de foregående 4 uger, hvor der blev registreret 35 tilflyttere, svarende til en nedgang på 24 personer. Ukraine dominerer statistikken og udgør den største gruppe med 7 personer, hvilket er en lille stigning på 3 personer sammenlignet med forrige periode. Tilflytningen fra Sverige faldt derimod fra 5 til 1 person, mens lande som Bulgarien, Slovakiet og Kasakhstan hver bidrog med 1 person.",
+    "ytdAnalyse": "År-til-dato for 2026 viser en samlet indvandring på 513 personer for perioden uge 1–48. Dette er lavere end samme periode i 2025, hvor der blev registreret 677 tilflyttere, hvilket svarer til et fald på 164 personer. Ukraine er fortsat det største oprindelsesland med 83 personer mod 90 i samme periode sidste år, efterfulgt af Kina med 57 personer og Sverige med 38 personer. Tyskland skiller sig ud med en mindre stigning fra 17 til 23 personer, hvorimod de fleste øvrige top-lande viser stabile eller faldende tal.",
+    "trendAnalyse": "Den rullende 4-ugers trend for de seneste uger viser en generelt afdæmpet tilflytning på tværs af de primære oprindelseslande. Ukraine udviste en mindre koncentration af tilflyttere i uge 45 og 46 med henholdsvis 3 personer i hver uge, hvorefter tilgangen faldt til 0 i uge 48. Tilflytningen fra Sverige, Kina, Tyskland og Rumænien har i samme periode ligget på et yderst begrænset niveau med mellem 0 og 1 registrering pr. uge. Den lave aktivitet kan muligvis skyldes sæsonmæssige variationer i flyttemønstre mod slutningen af året."
   }
 }
