@@ -1,0 +1,38 @@
+# Sørger for at alle sider har et noindex-mærke, så de ikke dukker op i Google.
+# Kører ved hvert push til main (også fra n8n og claude.ai) og tilføjer mærket til nye sider.
+name: Skjul for søgemaskiner
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: noindex
+  cancel-in-progress: false
+
+jobs:
+  noindex:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      - name: Tilføj noindex til sider uden
+        run: python3 .github/noindex.py .
+
+      - name: Gem og byg siden
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if git diff --quiet; then echo "Intet at gøre"; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898283+github-actions[bot]@users.noreply.github.com"
+          git commit -am "Tilføj noindex (skjul for søgemaskiner)"
+          for i in 1 2 3; do git pull --rebase origin main && git push origin main && break; sleep 5; done
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds" || true
