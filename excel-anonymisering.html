@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="da">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Excel-anonymisering</title>
+<meta name="description" content="Python-værktøj der anonymiserer Excel-regneark med personoplysninger, gendanner dem bagefter og scanner for CPR-numre.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,700&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --green:#1A4D2E;--green-mid:#2E7D54;--green-lite:#4A9B7F;
+  --gold:#C9973A;--gold-lite:#E8C06A;
+  --bg:#0E1612;--bg-2:#131F18;--bg-3:#1A2B1F;
+  --glass:rgba(255,255,255,0.04);--glass-brd:rgba(255,255,255,0.08);--glass-hov:rgba(255,255,255,0.07);
+  --text:#F0EDE8;--text-mid:#B8B5AE;--text-muted:#8A978E;--err:#E8907A;
+  --r:10px;
+}
+html{background:var(--bg)}
+body{min-height:100vh;font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);font-size:15px;line-height:1.6}
+
+.hero{padding:44px 16px 32px;position:relative;overflow:hidden;background:linear-gradient(160deg,rgba(26,77,46,.18) 0%,transparent 60%);border-bottom:1px solid var(--glass-brd)}
+.hero::after{content:'';position:absolute;inset:0;background-image:linear-gradient(rgba(255,255,255,.022) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.022) 1px,transparent 1px);background-size:40px 40px;-webkit-mask-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.3) 30%,rgba(0,0,0,.3) 70%,transparent);mask-image:linear-gradient(to bottom,transparent,rgba(0,0,0,.3) 30%,rgba(0,0,0,.3) 70%,transparent);pointer-events:none}
+.hero-inner{position:relative;z-index:1;max-width:760px;margin:0 auto}
+.eyebrow{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.2em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.eyebrow::before{content:'';width:20px;height:1px;background:var(--gold)}
+h1{font-family:'DM Serif Display',serif;font-size:clamp(30px,5vw,44px);font-weight:400;line-height:1.1;margin-bottom:12px}
+h1 em{font-style:italic;color:var(--gold-lite)}
+.lead{font-size:14.5px;color:var(--text-mid);font-weight:300;line-height:1.7;max-width:620px}
+
+main{max-width:760px;margin:0 auto;padding:28px 16px 56px}
+h2{font-family:'DM Serif Display',serif;font-weight:400;font-size:24px;margin:36px 0 12px}
+h3{font-size:15px;font-weight:700;margin:20px 0 6px;color:var(--gold-lite)}
+p{margin:8px 0;color:var(--text-mid)}
+ul,ol{margin:8px 0 8px 22px;color:var(--text-mid)}
+li{margin:4px 0}
+strong{color:var(--text);font-weight:500}
+code{font-family:'DM Mono',monospace;font-size:13px;background:var(--bg-3);border:1px solid var(--glass-brd);border-radius:5px;padding:1px 6px;color:var(--text)}
+pre{font-family:'DM Mono',monospace;font-size:13px;background:var(--bg-3);border:1px solid var(--glass-brd);border-radius:8px;padding:12px 14px;margin:8px 0;overflow-x:auto;color:var(--text)}
+
+.card{background:var(--glass);border:1px solid var(--glass-brd);border-radius:var(--r);padding:20px 22px;position:relative;overflow:hidden;margin:14px 0}
+.card::before{content:'';position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,var(--gold),var(--gold-lite))}
+.dl{display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between}
+.btn{display:inline-flex;align-items:center;gap:10px;background:linear-gradient(135deg,var(--green-mid),var(--green));color:#fff;text-decoration:none;font-weight:500;padding:12px 20px;border-radius:8px;border:1px solid rgba(255,255,255,.12);transition:filter .2s}
+.btn:hover{filter:brightness(1.15)}
+.meta{font-family:'DM Mono',monospace;font-size:11.5px;color:var(--text-muted);line-height:1.8}
+.meta span{color:var(--text-mid)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:12px 0}
+@media (max-width:640px){.grid{grid-template-columns:1fr}}
+.tab{background:var(--glass);border:1px solid var(--glass-brd);border-radius:var(--r);padding:16px}
+.tab .num{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.16em;color:var(--gold);text-transform:uppercase}
+.tab h4{font-family:'DM Serif Display',serif;font-weight:400;font-size:20px;margin:4px 0 6px}
+.tab p{font-size:13.5px;margin:0}
+.warn{border-left:3px solid var(--err);background:rgba(232,144,122,.07);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+.warn p,.note p{margin:4px 0}
+.note{border-left:3px solid var(--green-lite);background:rgba(74,155,127,.08);padding:12px 16px;border-radius:0 8px 8px 0;margin:12px 0}
+table{width:100%;border-collapse:collapse;margin:10px 0;font-size:13.5px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--glass-brd);vertical-align:top}
+th{font-family:'DM Mono',monospace;font-size:10px;letter-spacing:.14em;text-transform:uppercase;color:var(--text-muted);font-weight:400}
+td{color:var(--text-mid)}
+footer{margin-top:40px;font-size:12px;color:var(--text-muted)}
+</style>
+</head>
+<body>
+
+<header class="hero"><div class="hero-inner">
+  <div class="eyebrow">Værktøj · Python</div>
+  <h1>Excel-<em>anonymisering</em></h1>
+  <p class="lead">Fjern CPR-numre, navne, adresser og andre personoplysninger fra Excel-regneark, før de deles med en kollega, en konsulent eller en AI-assistent. Bagefter kan de oprindelige værdier sættes tilbage i det bearbejdede regneark.</p>
+</div></header>
+
+<main>
+
+<div class="card dl">
+  <a class="btn" href="/filer/excel_anonymisering.py" download="excel_anonymisering.py">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+    Download excel_anonymisering.py
+  </a>
+  <div class="meta">
+    Version <span>1.0 · 19-12-2026</span> · <span>83 KB</span><br>
+    SHA-256 <span style="word-break:break-all">165a5334c3d8a705c17670ee72b3d6c3c4596e08734d6162870dde739e658df7</span>
+  </div>
+</div>
+
+<h2>Formål</h2>
+<p>Regneark med personoplysninger kan ikke uden videre sendes videre. Værktøjet laver en <strong>anonymiseret kopi</strong>, hvor følsomme værdier er erstattet af faste koder som <code>Person_0007</code> og <code>CPR_0001</code>. Samme person får samme kode overalt, så data stadig kan tælles, grupperes og sammenkobles.</p>
+<p>Koderne gemmes i en <strong>nøglefil</strong>, som bliver hos dig. Når det anonymiserede regneark er bearbejdet (nye kolonner, ændrede tal, kommentarer), kan værktøjet sætte de rigtige værdier tilbage.</p>
+<p>Alt kører lokalt på din egen computer. Intet sendes nogen steder hen.</p>
+
+<h2>Tre funktioner</h2>
+<div class="grid">
+  <div class="tab"><div class="num">Fane 1</div><h4>Anonymisér</h4><p>Gennemgår alle regneark i en mappe, foreslår hvilke kolonner der er følsomme, og laver anonymiserede kopier efter din godkendelse.</p></div>
+  <div class="tab"><div class="num">Fane 2</div><h4>Gendan</h4><p>Sætter de oprindelige værdier tilbage i et bearbejdet regneark. Formler, formatering og nye kolonner bevares.</p></div>
+  <div class="tab"><div class="num">Fane 3</div><h4>Kontrol-scan</h4><p>Ekstra sikkerhedstjek af vilkårlige Excel- og CSV-filer for CPR-numre, e-mails og telefonnumre – også på skjulte steder.</p></div>
+</div>
+
+<h2>Krav og installation</h2>
+<ul>
+  <li><strong>Windows</strong> med <strong>Python 3.9 eller nyere</strong> (python.org). tkinter følger med Python.</li>
+  <li>Pakken <strong>openpyxl</strong>. Installeres én gang i PowerShell:</li>
+</ul>
+<pre>python -m pip install openpyxl</pre>
+<ul>
+  <li><strong>Microsoft Excel</strong> skal være installeret, hvis nøglefilen skal beskyttes med adgangskode. Værktøjet bruger Excels egen kryptering, så der skal ikke installeres andet.</li>
+</ul>
+<p>Gem filen i en mappe for sig, fx <code>C:\Værktøjer\Excel-anonymisering</code>, og start den med:</p>
+<pre>python excel_anonymisering.py</pre>
+<p>Du kan også dobbeltklikke på filen, hvis .py-filer er knyttet til Python.</p>
+
+<h2>Vejledning</h2>
+
+<h3>1 · Anonymisér en mappe</h3>
+<ol>
+  <li>Læg de regneark, der skal anonymiseres, i én mappe (<code>.xlsx</code> eller <code>.xlsm</code>).</li>
+  <li>Vælg mappen og tryk <strong>1. Scan filer</strong>. Alle ark og kolonner vises. Dem, værktøjet foreslår at skjule, er markeret med ☑.</li>
+  <li>Gennemgå listen:
+    <ul>
+      <li>Klik på ☐/☑ for at til- eller fravælge en kolonne eller et helt ark.</li>
+      <li>Højreklik på en kolonne for at ændre kategori (fx Navn, Afdeling, Andet følsomt).</li>
+      <li>Røde linjer er ark, der ikke kan behandles sikkert. De bliver ikke kopieret.</li>
+    </ul>
+  </li>
+  <li>Skriv en <strong>adgangskode</strong> til nøglefilen (anbefales). Brug en lang sætning, fx fire tilfældige ord.</li>
+  <li>Tryk <strong>2. Anonymisér</strong>. Kontrol-scanningen kører automatisk på de nye filer bagefter.</li>
+</ol>
+<p>Resultatet lægges ved siden af den oprindelige mappe:</p>
+<table>
+  <tr><th>Hvad</th><th>Navn</th></tr>
+  <tr><td>Anonymiserede filer</td><td><code>&lt;mappe&gt; anonymiseret\&lt;fil&gt; anonymiseret.xlsx</code></td></tr>
+  <tr><td>Rapport (uden oprindelige værdier)</td><td><code>&lt;mappe&gt; anonymiseret\Rapport.txt</code></td></tr>
+  <tr><td>Nøglefil – del den aldrig</td><td><code>&lt;mappe&gt; - NØGLEFIL N-xxxxxxxx (del ikke).xlsx</code></td></tr>
+</table>
+
+<h3>2 · Gendan et bearbejdet regneark</h3>
+<ol>
+  <li>Åbn fanen <strong>Gendan</strong> og vælg det bearbejdede regneark.</li>
+  <li>Værktøjet læser nøgle-id'et i filen og finder selv den rigtige nøglefil. Vælger du en forkert nøglefil, får du at vide, hvad den rigtige hedder, hvornår den blev oprettet, og hvor den blev gemt.</li>
+  <li>Først når nøglefilen er godkendt, kan du skrive adgangskoden.</li>
+  <li>Tryk <strong>Gendan</strong> og vælg, hvor den gendannede fil skal gemmes. Den indeholder følsomme data igen.</li>
+</ol>
+<p>Alle koder bliver fundet, uanset hvor de står: i celler, inde i tekst, i formler og i arknavne. Koder, der ikke findes i nøglefilen, bliver stående og vises på en liste.</p>
+
+<h3>3 · Kontrol-scan</h3>
+<p>Vælg en eller flere filer eller en hel mappe. Fundene vises med type, værdi, ark og celle og kan gemmes som Excel. Scanningen kigger også i skjulte ark, formler, kommentarer, sidehoved og -fod, arknavne, filnavn, filegenskaber og pivot-cache.</p>
+<p>CPR-numre kontrolleres for gyldig dato (inkl. skudår), århundrede ud fra 7. ciffer og en fødselsdato, der ikke ligger i fremtiden. Passer modulus 11-kontrollen, vises fundet med <em>høj</em> sikkerhed, ellers som <em>muligt</em>, fordi nyere CPR-numre ikke altid opfylder modulus 11.</p>
+
+<h3>4 · Projektprofiler</h3>
+<p>Får du jævnligt regneark med samme opbygning, kan du gemme dine kolonnevalg som en profil (<strong>Gem valg som profil…</strong>). Næste gang vælger du profilen, og kolonnerne markeres automatisk. Profilen genkender kolonnerne på overskriften, ikke kolonnebogstavet, og nye kolonner markeres tydeligt. Profiler gemmes i mappen <code>profiler</code> ved siden af scriptet og indeholder kun overskrifter – ingen data.</p>
+
+<h2>Hvad bliver fundet?</h2>
+<table>
+  <tr><th>Kategori</th><th>Genkendes på</th></tr>
+  <tr><td>CPR-nummer</td><td>Overskrift (cpr, personnummer …) eller indhold – også tal, hvor Excel har fjernet foranstillet 0</td></tr>
+  <tr><td>Navn</td><td>navn, fornavn, efternavn, leder, kontaktperson, sagsbehandler …</td></tr>
+  <tr><td>Medarbejder-id</td><td>medarbejdernr, lønnr, initialer, brugernavn …</td></tr>
+  <tr><td>Adresse</td><td>adresse, vejnavn, postnr, by …</td></tr>
+  <tr><td>Afdeling / arbejdssted</td><td>afdeling, team, sektion, arbejdssted, institution …</td></tr>
+  <tr><td>Fødselsdato, e-mail, telefon</td><td>Overskrift eller indhold</td></tr>
+</table>
+<p>Navne og CPR-numre, der står inde i fritekst (fx en bemærkning), erstattes også, hvis navnet findes i en af de anonymiserede navnekolonner. Overskriftsordene står øverst i scriptet og kan udvides.</p>
+
+<h2>Sikkerhed – vigtigt</h2>
+<div class="warn">
+  <p><strong>Nøglefilen indeholder alle de oprindelige værdier</strong>, også CPR-numre. Opbevar den lige så sikkert som de oprindelige regneark, del den aldrig, og slet den, når du ikke længere skal gendanne data.</p>
+  <p>Glemmer du adgangskoden, kan data ikke gendannes.</p>
+</div>
+<div class="note">
+  <p>Med en nøglefil er data <strong>pseudonymiseret</strong> og ikke anonymiseret. Efter GDPR er det stadig personoplysninger. Følg din organisations regler for, hvad der må deles og med hvem.</p>
+  <p>Selv uden navn og CPR kan en kombination af fx afdeling, alder og løntrin pege på én bestemt person i en lille enhed. Tænk over, hvilke kolonner der er nødvendige.</p>
+  <p>Kig altid de anonymiserede filer igennem, før du deler dem.</p>
+</div>
+
+<h2>Begrænsninger</h2>
+<ul>
+  <li>Et ark skal have en overskriftsrække blandt de øverste 15 rækker. Ark uden tabelstruktur udelades og nævnes i rapporten.</li>
+  <li>De anonymiserede filer indeholder kun værdier. Formler, formatering, kommentarer, diagrammer og pivottabeller kommer ikke med. Det er bevidst, så intet skjult følger med.</li>
+  <li>Navne i fritekst findes kun, hvis de også står i en navnekolonne.</li>
+  <li>Gamle <code>.xls</code>-filer og filer med adgangskode springes over. Gem dem som <code>.xlsx</code> først.</li>
+  <li>Formler uden gemt resultat bliver tomme. Åbn og gem filen i Excel først.</li>
+</ul>
+
+<footer>Værktøjet leveres som det er, uden garanti. Kontrollér altid resultatet, før du deler data.</footer>
+</main>
+</body>
+</html>
